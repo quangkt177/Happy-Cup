@@ -1,0 +1,66 @@
+<header class="site-header">
+    <div class="ez-container">
+        <div class="header-inner">
+            <!-- Brand Logo -->
+            <a class="site-logo" asp-controller="Home" asp-action="Index">
+                <div class="logo-icon">
+                    <i class="bi bi-cup-hot-fill"></i>
+                </div>
+                <div class="logo-text">
+                    EZ COFFEE
+                    <span class="logo-tagline">Đậm Đà Bản Sắc Việt</span>
+                </div>
+            </a>
+
+            <!-- Search Bar -->
+            <div class="header-search">
+                <form class="search-form" asp-controller="Home" asp-action="Index" method="get">
+                    <input type="text" 
+                           name="search" 
+                           class="search-input" 
+                           placeholder="Tìm kiếm cà phê, trà, bánh ngọt yêu thích..." 
+                           value="@(Context.Request.Query["search"])" />
+                    <button type="submit" class="search-btn" title="Tìm kiếm">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Actions: Hotline, Account, Cart -->
+            <div class="header-actions">
+                <!-- Hotline -->
+                <div class="header-hotline">
+                    <div class="hotline-icon">
+                        <i class="bi bi-telephone-fill"></i>
+                    </div>
+                    <div>
+                        <span class="hotline-label">Hotline tư vấn</span>
+                        <a href="tel:19001755" class="hotline-number">1900 1755</a>
+                    </div>
+                </div>
+
+                <!-- User Account -->
+                <div class="dropdown">
+                    <button class="header-btn dropdown-toggle" type="button" id="userMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle btn-icon"></i>
+                        <span>Tài khoản</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userMenuDropdown">
+                        <li><h6 class="dropdown-header text-uppercase">Khách hàng</h6></li>
+                        <li><a class="dropdown-item" href="#login"><i class="bi bi-box-arrow-in-right me-2 text-danger"></i>Đăng nhập</a></li>
+                        <li><a class="dropdown-item" href="#register"><i class="bi bi-person-plus me-2 text-warning"></i>Đăng ký</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#orders"><i class="bi bi-receipt me-2 text-secondary"></i>Đơn mua của bạn</a></li>
+                    </ul>
+                </div>
+
+                <!-- Shopping Cart -->
+                <a href="#cart" class="header-cart" title="Giỏ hàng">
+                    <i class="bi bi-cart3 fs-5"></i>
+                    <span>Giỏ hàng</span>
+                    <span class="cart-badge">0</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>

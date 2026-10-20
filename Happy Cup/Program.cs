@@ -1,3 +1,5 @@
+using Repositories;
+
 namespace Happy_Cup
 {
     public class Program
@@ -8,6 +10,7 @@ namespace Happy_Cup
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddDbContext<CoffeeGoDbContext>();
 
             var app = builder.Build();
 

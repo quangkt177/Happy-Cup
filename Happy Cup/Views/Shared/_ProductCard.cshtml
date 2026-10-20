@@ -1,0 +1,68 @@
+@model Models.Product
+@{
+    var minPrice = Model.ProductVariants?.OrderBy(v => v.Price).FirstOrDefault()?.Price ?? 29000;
+    var maxPrice = Model.ProductVariants?.OrderByDescending(v => v.Price).FirstOrDefault()?.Price ?? minPrice;
+    var priceText = minPrice.ToString("#,##0") + " ₫";
+    if (maxPrice > minPrice)
+    {
+        priceText = minPrice.ToString("#,##0") + " ₫ - " + maxPrice.ToString("#,##0") + " ₫";
+    }
+
+    // Fallback ảnh đẹp chuẩn phong cách cà phê nếu ImageUrl null
+    var displayImg = Model.ImageUrl;
+    if (string.IsNullOrEmpty(displayImg))
+    {
+        var catName = Model.Category?.CategoryName?.ToLower() ?? "";
+        if (catName.Contains("bánh"))
+        {
+            displayImg = "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&auto=format&fit=crop&q=80";
+        }
+        else if (catName.Contains("trà") || catName.Contains("tea"))
+        {
+            displayImg = "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&auto=format&fit=crop&q=80";
+        }
+        else if (catName.Contains("đá xay") || catName.Contains("freeze"))
+        {
+            displayImg = "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500&auto=format&fit=crop&q=80";
+        }
+        else
+        {
+            displayImg = "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80";
+        }
+    }
+}
+
+<div class="product-card">
+    <div class="product-thumb">
+        @if (Model.Category != null)
+        {
+            <span class="product-badge">@Model.Category.CategoryName</span>
+        }
+        <img src="@displayImg" 
+             alt="@Model.ProductName" 
+             class="product-img" 
+             loading="lazy" 
+             onerror="this.src='https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80';" />
+    </div>
+
+    <div class="product-body">
+        <div class="product-cat">@(Model.Category?.CategoryName ?? "Thức Uống")</div>
+        <h4 class="product-title" title="@Model.ProductName">
+            <a href="javascript:void(0)">@Model.ProductName</a>
+        </h4>
+
+        <div class="product-desc" title="@Model.Description">
+            @(string.IsNullOrEmpty(Model.Description) ? "Hương vị đậm đà được pha chế từ những hạt cà phê hảo hạng nhất." : Model.Description)
+        </div>
+
+        <div class="product-footer">
+            <div>
+                <span class="product-price">@priceText</span>
+                <span class="product-price-sub">Giá chuẩn vị</span>
+            </div>
+            <button type="button" class="product-btn" title="Thêm vào giỏ hàng">
+                <i class="bi bi-cart-plus"></i>
+            </button>
+        </div>
+    </div>
+</div>

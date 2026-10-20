@@ -1,0 +1,70 @@
+@model IEnumerable<Models.Category>
+@{
+    int? selectedCat = null;
+    if (int.TryParse(Context.Request.Query["categoryId"], out int parsedCat))
+    {
+        selectedCat = parsedCat;
+    }
+}
+
+<aside class="category-sidebar">
+    <h3 class="sidebar-title">
+        <i class="bi bi-grid-fill"></i>
+        <span>Danh Mục</span>
+    </h3>
+    <ul class="category-list">
+        <li class="category-item">
+            <a class="category-link @(!selectedCat.HasValue ? "active" : "")" 
+               asp-controller="Home" asp-action="Index">
+                <span class="link-left">
+                    <i class="bi bi-stars cat-icon"></i>
+                    <span>Tất cả sản phẩm</span>
+                </span>
+                <i class="bi bi-chevron-right small text-muted"></i>
+            </a>
+        </li>
+
+        @if (Model != null)
+        {
+            @foreach (var cat in Model)
+            {
+                var iconClass = "bi bi-cup-hot";
+                var catNameLower = cat.CategoryName.ToLower();
+
+                if (catNameLower.Contains("trà sữa") || catNameLower.Contains("milk tea"))
+                {
+                    iconClass = "bi bi-cup-straw";
+                }
+                else if (catNameLower.Contains("trà"))
+                {
+                    iconClass = "bi bi-flower1";
+                }
+                else if (catNameLower.Contains("đá xay") || catNameLower.Contains("freeze"))
+                {
+                    iconClass = "bi bi-snow";
+                }
+                else if (catNameLower.Contains("bánh"))
+                {
+                    iconClass = "bi bi-egg-fried";
+                }
+                else if (catNameLower.Contains("máy") || catNameLower.Contains("espresso"))
+                {
+                    iconClass = "bi bi-gear-wide-connected";
+                }
+
+                <li class="category-item">
+                    <a class="category-link @(selectedCat == cat.CategoryId ? "active" : "")" 
+                       asp-controller="Home" 
+                       asp-action="Index" 
+                       asp-route-categoryId="@cat.CategoryId">
+                        <span class="link-left">
+                            <i class="@iconClass cat-icon"></i>
+                            <span>@cat.CategoryName</span>
+                        </span>
+                        <i class="bi bi-chevron-right small text-muted"></i>
+                    </a>
+                </li>
+            }
+        }
+    </ul>
+</aside>

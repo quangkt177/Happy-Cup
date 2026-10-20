@@ -1,0 +1,453 @@
+/* ==========================================================================
+   DESIGN SYSTEM - LAYOUT (HEADER, NAVBAR, SIDEBAR, FOOTER)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. TOP HEADER
+   -------------------------------------------------------------------------- */
+.site-header {
+    background-color: var(--background);
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 0;
+    position: relative;
+    z-index: 100;
+}
+
+.site-header .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* Brand Logo */
+.site-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.site-logo:hover {
+    color: var(--primary-dark);
+}
+
+.site-logo .logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: 1.3rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.site-logo .logo-text {
+    line-height: 1.1;
+}
+
+.site-logo .logo-tagline {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--secondary);
+    letter-spacing: 1px;
+}
+
+/* Header Search Bar */
+.header-search {
+    flex: 1;
+    max-width: 520px;
+}
+
+.header-search .search-form {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.header-search .search-input {
+    width: 100%;
+    padding: 0.6rem 2.8rem 0.6rem 1.1rem;
+    border-radius: var(--border-radius-pill);
+    border: 1.5px solid var(--border-color);
+    background-color: var(--background-light);
+    font-size: 0.9rem;
+    transition: var(--transition);
+}
+
+.header-search .search-input:focus {
+    background-color: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.15rem rgba(179, 38, 45, 0.15);
+}
+
+.header-search .search-btn {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: var(--primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.header-search .search-btn:hover {
+    background-color: var(--primary-dark);
+}
+
+/* Header Actions */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-hotline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+}
+
+.header-hotline .hotline-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.header-hotline .hotline-label {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    display: block;
+    line-height: 1;
+}
+
+.header-hotline .hotline-number {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--primary);
+    line-height: 1.2;
+}
+
+.header-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+    padding: 6px 12px;
+    border-radius: var(--border-radius);
+    border: 1px solid transparent;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.header-btn:hover {
+    color: var(--primary);
+    background-color: var(--primary-light);
+}
+
+.header-btn .btn-icon {
+    font-size: 1.25rem;
+    color: var(--primary);
+}
+
+.header-cart {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    background-color: var(--primary);
+    color: #ffffff;
+    border-radius: var(--border-radius-pill);
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.header-cart:hover {
+    background-color: var(--primary-dark);
+    color: #ffffff;
+}
+
+.header-cart .cart-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: var(--secondary);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   2. MAIN NAVBAR
+   -------------------------------------------------------------------------- */
+.site-navbar {
+    background-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 99;
+}
+
+.site-navbar .navbar-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-navbar .nav-item {
+    position: relative;
+}
+
+.site-navbar .nav-link {
+    color: #ffffff !important;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 12px 18px !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition);
+    border-bottom: 3px solid transparent;
+}
+
+.site-navbar .nav-link:hover {
+    background-color: var(--primary-dark);
+    color: #ffffff !important;
+}
+
+.site-navbar .nav-link.active {
+    background-color: var(--primary-dark);
+    border-bottom-color: var(--secondary);
+    font-weight: 700;
+}
+
+.site-navbar .navbar-toggler {
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #ffffff;
+    padding: 6px 10px;
+    border-radius: var(--border-radius);
+}
+
+.site-navbar .navbar-toggler:focus {
+    box-shadow: none;
+}
+
+.site-navbar .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+/* --------------------------------------------------------------------------
+   3. SIDEBAR CATEGORIES
+   -------------------------------------------------------------------------- */
+.category-sidebar {
+    background-color: var(--background);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    height: 100%;
+}
+
+.category-sidebar .sidebar-title {
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 16px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.category-sidebar .category-list {
+    list-style: none;
+    padding: 6px 0;
+    margin: 0;
+}
+
+.category-sidebar .category-item {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.category-sidebar .category-item:last-child {
+    border-bottom: none;
+}
+
+.category-sidebar .category-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.category-sidebar .category-link .link-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.category-sidebar .category-link .cat-icon {
+    font-size: 1.1rem;
+    color: var(--secondary);
+    width: 22px;
+    text-align: center;
+}
+
+.category-sidebar .category-link:hover {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    padding-left: 20px;
+}
+
+.category-sidebar .category-link:hover .cat-icon {
+    color: var(--primary);
+}
+
+.category-sidebar .category-link.active {
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+    border-left: 4px solid var(--primary);
+}
+
+.category-sidebar .category-link.active .cat-icon {
+    color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+   4. FOOTER
+   -------------------------------------------------------------------------- */
+.site-footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--border-color);
+    margin-top: 50px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.footer-top {
+    padding: 50px 0 30px;
+}
+
+.footer-brand .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 12px;
+}
+
+.footer-brand p {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.footer-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 18px;
+    position: relative;
+    padding-bottom: 8px;
+}
+
+.footer-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 32px;
+    height: 2px;
+    background-color: var(--primary);
+}
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 10px;
+}
+
+.footer-links a {
+    color: var(--text-secondary);
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.footer-links a:hover {
+    color: var(--primary);
+    padding-left: 4px;
+}
+
+.footer-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+}
+
+.footer-contact-item i {
+    color: var(--primary);
+    font-size: 1.1rem;
+    margin-top: 2px;
+}
+
+.footer-bottom {
+    background-color: var(--background-light);
+    border-top: 1px solid var(--border-color);
+    padding: 16px 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
