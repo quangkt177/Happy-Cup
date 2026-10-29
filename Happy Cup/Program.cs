@@ -1,3 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using Repositories;
+using Services;
+
 namespace Happy_Cup
 {
     public class Program
@@ -8,6 +12,22 @@ namespace Happy_Cup
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            // Đăng ký CoffeeGoDbContext
+            builder.Services.AddDbContext<CoffeeGoDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnectionString")));
+
+            // Đăng ký Repositories & Services
+            builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+            builder.Services.AddScoped<IAdminService, AdminService>();
+
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(60);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
 
             var app = builder.Build();
 
@@ -23,6 +43,7 @@ namespace Happy_Cup
             app.UseStaticFiles();
 
             app.UseRouting();
+            app.UseSession();
 
             app.UseAuthorization();
 

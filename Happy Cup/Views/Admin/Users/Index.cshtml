@@ -1,0 +1,297 @@
+@model List<Models.User>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản Lý Nhân Viên & Shipper";
+    var roles = ViewBag.Roles as List<Models.Role> ?? new();
+    int? selectedRoleId = ViewBag.SelectedRoleId;
+    string? keyword = ViewBag.Keyword;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: var(--brand-dark);">
+            <i class="bi bi-people-fill text-danger me-2"></i>Quản Lý Nhân Viên & Shipper
+        </h3>
+        <p class="text-muted mb-0">Quản lý tài khoản nhân viên pha chế/thu ngân và đội ngũ nhân viên giao hàng (Shipper).</p>
+    </div>
+
+    <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#createUserModal">
+        <i class="bi bi-person-plus-fill me-1"></i> Thêm Tài Khoản Mới
+    </button>
+</div>
+
+<!-- Filter & Search Bar -->
+<div class="admin-card mb-4">
+    <div class="admin-card-body py-3">
+        <form method="get" action="/Admin/Users" class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Tìm theo tên, email, SĐT..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="roleId" class="form-select">
+                    <option value="">-- Tất cả vai trò --</option>
+                    @foreach (var r in roles)
+                    {
+                        if (selectedRoleId.HasValue && selectedRoleId.Value == r.RoleId)
+                        {
+                            <option value="@r.RoleId" selected>@(r.RoleName == "STAFF" ? "Nhân viên quán (STAFF)" : "Nhân viên giao hàng (SHIPPER)")</option>
+                        }
+                        else
+                        {
+                            <option value="@r.RoleId">@(r.RoleName == "STAFF" ? "Nhân viên quán (STAFF)" : "Nhân viên giao hàng (SHIPPER)")</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-brand">
+                    <i class="bi bi-funnel-fill me-1"></i> Lọc danh sách
+                </button>
+                @if (selectedRoleId.HasValue || !string.IsNullOrWhiteSpace(keyword))
+                {
+                    <a href="/Admin/Users" class="btn btn-outline-secondary">Đặt lại</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="admin-card-title">
+            <i class="bi bi-person-badge text-danger"></i> Danh Sách Tài Khoản (@Model.Count nhân sự)
+        </h5>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th>Nhân Sự</th>
+                        <th>Email & SĐT</th>
+                        <th>Vai Trò</th>
+                        <th>Ngày Tạo</th>
+                        <th>Trạng Thái</th>
+                        <th class="text-end" style="width: 220px;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var u in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                                             style="width: 42px; height: 42px; background-color: @(u.RoleId == 2 ? "#E0F2FE" : "#FEF3C7"); color: @(u.RoleId == 2 ? "#0369A1" : "#D97706");">
+                                            @(u.FullName.Length > 0 ? u.FullName.Substring(0, 1).ToUpper() : "U")
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark fs-6">@u.FullName</div>
+                                            <div class="text-muted small">Mã NV: #@u.UserId</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div><i class="bi bi-envelope me-1 text-muted"></i> @u.Email</div>
+                                    <div class="text-muted small"><i class="bi bi-telephone me-1 text-muted"></i> @(u.Phone ?? "Chưa cập nhật")</div>
+                                </td>
+                                <td>
+                                    @if (u.RoleId == 2)
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1">
+                                            <i class="bi bi-person-workspace me-1"></i> Nhân viên (STAFF)
+                                        </span>
+                                    }
+                                    else if (u.RoleId == 3)
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1">
+                                            <i class="bi bi-bicycle me-1"></i> Giao hàng (SHIPPER)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary px-3 py-1">
+                                            @(u.Role?.RoleName ?? "Khác")
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-muted small">
+                                    @u.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+                                <td>
+                                    @if (u.IsActive)
+                                    {
+                                        <span class="badge-status badge-active">
+                                            <i class="bi bi-check-circle-fill"></i> Hoạt động
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-inactive">
+                                            <i class="bi bi-lock-fill"></i> Đã khóa
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <!-- Edit Modal Button -->
+                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                onclick="openEditUserModal(@u.UserId, '@Html.Raw(u.FullName.Replace("'", "\\'"))', '@Html.Raw(u.Email.Replace("'", "\\'"))', '@Html.Raw((u.Phone ?? "").Replace("'", "\\'"))', @u.RoleId, @u.IsActive.ToString().ToLower())"
+                                                title="Sửa thông tin hoặc đổi mật khẩu">
+                                            <i class="bi bi-pencil-fill"></i> Sửa
+                                        </button>
+
+                                        <!-- Lock / Unlock Button -->
+                                        <form method="post" action="/Admin/Users/Toggle/@u.UserId" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                                    title="@(u.IsActive ? "Khóa tài khoản" : "Mở khóa tài khoản")">
+                                                <i class="bi @(u.IsActive ? "bi-lock-fill" : "bi-unlock-fill") me-1"></i>
+                                                @(u.IsActive ? "Khóa" : "Mở")
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-2"></i>
+                                <p class="mt-2 mb-0">Chưa có tài khoản nhân viên hoặc shipper nào.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm Tài Khoản Mới -->
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" action="/Admin/Users/Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-header" style="background-color: var(--brand-primary); color: white;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-person-plus-fill me-1"></i> Tạo Tài Khoản Nhân Sự Mới
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Họ và Tên <span class="text-danger">*</span></label>
+                        <input type="text" name="FullName" class="form-control" placeholder="VD: Nguyễn Văn A" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email Đăng Nhập <span class="text-danger">*</span></label>
+                        <input type="email" name="Email" class="form-control" placeholder="VD: nhanvien@happycup.com" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số Điện Thoại</label>
+                        <input type="text" name="Phone" class="form-control" placeholder="VD: 0912345678" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Vai Trò <span class="text-danger">*</span></label>
+                        <select name="RoleId" class="form-select" required>
+                            @foreach (var r in roles)
+                            {
+                                <option value="@r.RoleId">@(r.RoleName == "STAFF" ? "Nhân viên quán (STAFF)" : "Nhân viên giao hàng (SHIPPER)")</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mật Khẩu Khởi Tạo <span class="text-danger">*</span></label>
+                        <input type="password" name="Password" class="form-control" placeholder="Tối thiểu 6 ký tự" required />
+                        <span class="form-text text-muted small">Mật khẩu được mã hóa an toàn qua PasswordHasher theo chuẩn ASP.NET Core.</span>
+                    </div>
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="createUserActive" checked />
+                        <label class="form-check-label fw-semibold" for="createUserActive">Kích hoạt tài khoản ngay</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-brand">Tạo Tài Khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa Tài Khoản -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" action="/Admin/Users/Edit">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="UserId" id="editUserId" />
+                <div class="modal-header" style="background-color: var(--brand-primary); color: white;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-pencil-square me-1"></i> Cập Nhật Thông Tin Tài Khoản
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Họ và Tên <span class="text-danger">*</span></label>
+                        <input type="text" name="FullName" id="editFullName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="Email" id="editEmail" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số Điện Thoại</label>
+                        <input type="text" name="Phone" id="editPhone" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Vai Trò <span class="text-danger">*</span></label>
+                        <select name="RoleId" id="editRoleId" class="form-select" required>
+                            @foreach (var r in roles)
+                            {
+                                <option value="@r.RoleId">@(r.RoleName == "STAFF" ? "Nhân viên quán (STAFF)" : "Nhân viên giao hàng (SHIPPER)")</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Đổi Mật Khẩu Mới</label>
+                        <input type="password" name="Password" class="form-control" placeholder="Để trống nếu không muốn đổi mật khẩu" />
+                    </div>
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="editUserActive" />
+                        <label class="form-check-label fw-semibold" for="editUserActive">Cho phép tài khoản hoạt động</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-brand">Lưu Cập Nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openEditUserModal(id, name, email, phone, roleId, isActive) {
+        document.getElementById('editUserId').value = id;
+        document.getElementById('editFullName').value = name;
+        document.getElementById('editEmail').value = email;
+        document.getElementById('editPhone').value = phone;
+        document.getElementById('editRoleId').value = roleId;
+        document.getElementById('editUserActive').checked = isActive;
+        new bootstrap.Modal(document.getElementById('editUserModal')).show();
+    }
+</script>
+}
