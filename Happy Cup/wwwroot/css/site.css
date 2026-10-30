@@ -1,62 +1,119 @@
 /* ==========================================================================
    DESIGN SYSTEM - SITE CORE
-   Inspiration: Highlands Coffee Style Design System
+   Source: Highlands Coffee Order Design System (design.md)
    ========================================================================== */
 
 :root {
-    --primary: #B3262D;
-    --primary-dark: #8F1D24;
-    --primary-light: #FBEAEC;
+    /* 1. Measured Color Palette & Roles (design.md Section 2) */
+    --color-primary: #0071FE;       /* Brand Accent: Primary CTAs, links, active states */
+    --color-accent: #FF7272;        /* Secondary Accent: Hero bands, icon buttons */
+    --color-accent-1: #B22A2E;      /* Decorative Accent: Outline borders, badge accents */
+    --color-brand-red: #BB2731;     /* rgb(187, 39, 49) - Filled small buttons & Navbar */
+    --color-badge-red: #AF272E;     /* rgb(175, 39, 46) - Small badge text */
+    --color-canvas: #000000;        /* Canvas / On-Primary default text */
+    --color-surface: #FFFFFF;       /* Card, panel, and footer surface */
+    --color-on-primary: #000000;
+    --color-hairline: #EBEBEB;      /* 1px borders, dividers, form input borders */
+    --color-info: #2E72D2;          /* Info state */
+    --color-neutral-1: #F9F9F6;     /* Light background tint */
+    --color-neutral-2: #E1E1E1;     /* Medium-tone neutral separator */
 
-    --secondary: #D9A05B;
-    --secondary-dark: #B8803E;
-    --secondary-light: #FBF4EC;
+    /* Interactive & State Colors (design.md Section 4 & 10) */
+    --color-link-hover: #005BD3;    /* rgb(0, 91, 211) */
+    --color-btn-hover-bg: #052A45;  /* Primary button hover background */
+    --color-disabled-text: #999999; /* rgb(153, 153, 153) */
+    --color-active-bg: #F7F7F7;     /* rgb(247, 247, 247) */
+    --buttonColor: #B22A2E;
+    --textPriceNew: #0071FE;
+    --buttonColorBundle: #005BD3;
+    --backgroundHover: #F7F7F7;
+
+    /* 2. Spacing Scale - 4px Base Unit (design.md Section 5) */
+    --spacing-xxs: 4px;
+    --spacing-xs: 8px;
+    --spacing-sm: 12px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 36px;
+    --spacing-xxl: 60px;
+
+    /* 3. Border Radius Scale (design.md Section 5) */
+    --rounded-none: 0px;
+    --rounded-xs: 3px;
+    --rounded-sm: 4px;
+    --rounded-md: 8px;
+    --rounded-full: 9999px;
+
+    /* 4. Border Widths (design.md Section 5) */
+    --border-thin: 1px;
+
+    /* 5. Shadows - Layered-Micro Strategy (design.md Section 6) */
+    --shadow-sm: rgba(0, 0, 0, 0.4) 0px 0px 5px 1px;
+    --shadow-md: rgba(0, 0, 0, 0.25) 0px 0px 5px 0px;
+    --shadow-icon: rgba(0, 0, 0, 0.25) -2px 2px 6px 0px;
+    --shadow-lg: rgba(0, 0, 0, 0.25) 0px 0px 5px 0px;
+
+    /* 6. Z-Index Layering Scale (design.md Section 6) */
+    --z-base: 1;
+    --z-mid: 2;
+    --z-upper: 3;
+    --z-high: 4;
+    --z-very-high: 9;
+    --z-sticky: 100;
+    --z-high-sticky: 998;
+    --z-top: 999;
+
+    /* 7. Legacy Variable Aliases (Preserved for compatibility across views) */
+    --primary: #BB2731;
+    --primary-cta: #0071FE;
+    --primary-dark: #052A45;
+    --primary-light: #F9F9F6;
+
+    --secondary: #FF7272;
+    --secondary-dark: #B22A2E;
+    --secondary-light: #F9F9F6;
 
     --background: #FFFFFF;
-    --background-light: #F8F6F3;
+    --background-light: #F9F9F6;
 
-    --text-primary: #252525;
-    --text-secondary: #6B7280;
-    --text-muted: #9CA3AF;
+    --text-primary: #000000;
+    --text-secondary: #676C71;
+    --text-muted: #999999;
 
-    --border-color: #E5E5E5;
-    --border-radius: 6px;
-    --border-radius-lg: 10px;
-    --border-radius-pill: 50px;
+    --border-color: #EBEBEB;
+    --border-radius: 4px;
+    --border-radius-lg: 8px;
+    --border-radius-pill: 9999px;
 
-    --container-width: 1200px;
-    --sidebar-width: 220px;
-
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
-    --transition: all 0.25s ease-in-out;
+    --container-width: 1920px;
+    --sidebar-width: 240px;
+    --transition: all 0.2s ease-in-out;
 }
 
-/* Base Reset & Typography */
+/* ==========================================================================
+   BASE RESET & TYPOGRAPHY (design.md Section 3)
+   ========================================================================== */
 * {
     box-sizing: border-box;
 }
 
 html {
-    font-size: 14px;
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
     scroll-behavior: smooth;
     min-height: 100%;
 }
 
-@media (min-width: 768px) {
-    html {
-        font-size: 15px;
-    }
-}
-
 body {
-    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    color: var(--text-primary);
-    background-color: var(--background-light);
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;            /* body-lg: 16px */
+    font-weight: 400;           /* body-lg: 400 */
+    line-height: 1.5;           /* body-lg: 1.5 */
+    letter-spacing: 0px;
+    color: var(--color-canvas); /* #000000 */
+    background-color: var(--color-neutral-1);
     margin: 0;
     padding: 0;
-    line-height: 1.6;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -64,191 +121,554 @@ body {
 
 main {
     flex: 1 0 auto;
+    z-index: var(--z-base);
 }
 
-/* Link Styles */
+p {
+    font-size: 15px;            /* body-md: 15px */
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0px;
+    margin-bottom: var(--spacing-md);
+}
+
+/* Typography Hierarchy Roles (design.md Section 3) */
+h1, h2, .h1, .h2, .typography-heading-lg {
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 22.4px;          /* heading-lg: 22.4px */
+    font-weight: 500;           /* heading-lg: 500 */
+    line-height: 1.2;           /* heading-lg: 1.2 */
+    letter-spacing: 0px;
+    color: var(--color-canvas);
+    margin-bottom: var(--spacing-sm);
+}
+
+h4, .h4, .typography-heading-md {
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 18px;            /* heading-md: 18px */
+    font-weight: 500;           /* heading-md: 500 */
+    line-height: 1.2;           /* heading-md: 1.2 */
+    letter-spacing: 0px;
+    color: var(--color-canvas);
+    margin-bottom: var(--spacing-xs);
+}
+
+h3, .h3, .typography-heading-sm {
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;            /* heading-sm: 16px */
+    font-weight: 400;           /* heading-sm: 400 */
+    line-height: 1.38;          /* heading-sm: 1.38 */
+    letter-spacing: 0px;
+    color: var(--color-canvas);
+    margin-bottom: var(--spacing-xs);
+}
+
+h5, h6, .h5, .h6, .typography-heading-xs {
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;            /* heading-xs: 15px */
+    font-weight: 700;           /* heading-xs: 700 */
+    line-height: 1.2;           /* heading-xs: 1.2 */
+    letter-spacing: 0px;
+    color: var(--color-canvas);
+    margin-bottom: var(--spacing-xs);
+}
+
+.typography-body-lg {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0px;
+}
+
+.typography-body-lg-strong {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0px;
+}
+
+.typography-body-lg-tight {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0px;
+}
+
+.typography-body-md {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0px;
+}
+
+.typography-body-sm {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0px;
+}
+
+.typography-body-xs {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0px;
+}
+
+.typography-caption-md {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0px;
+}
+
+.typography-caption-md-strong {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0px;
+}
+
+.typography-caption-md-uppercase {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.typography-caption-sm {
+    font-size: 11.2px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0px;
+}
+
+.typography-caption-xs {
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0px;
+}
+
+/* ==========================================================================
+   LINKS (design.md Section 4 - Links)
+   ========================================================================== */
 a {
-    color: var(--primary);
+    color: var(--color-canvas); /* #000000 default */
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;            /* body-md */
+    font-weight: 400;
+    line-height: 1.5;
     text-decoration: none;
     transition: var(--transition);
 }
 
 a:hover {
-    color: var(--primary-dark);
+    color: var(--color-link-hover); /* rgb(0, 91, 211) / #005BD3 */
+    text-decoration: underline;
+}
+
+a:focus,
+a:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+/* Link Small Outlined (design.md link-sm) */
+.link-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--color-primary);
+    border: var(--border-thin) solid var(--color-primary);
+    border-radius: var(--rounded-full);
+    background-color: transparent;
+    padding: 7px 20px;
+    height: 40px;
     text-decoration: none;
 }
 
-/* Container Custom */
+.link-sm:hover {
+    color: var(--color-link-hover);
+    text-decoration: none;
+}
+
+/* ==========================================================================
+   CONTAINER & GRID SYSTEM (design.md Section 5 & 8)
+   ========================================================================== */
 .ez-container {
     width: 100%;
-    max-width: var(--container-width);
+    max-width: var(--container-width); /* 1920px fixed max container */
     margin-right: auto;
     margin-left: auto;
-    padding-right: 16px;
-    padding-left: 16px;
+    padding-right: var(--spacing-sm);  /* 12px consistent section padding X */
+    padding-left: var(--spacing-sm);
 }
 
-/* Headings */
-h1, h2, h3, h4, h5, h6 {
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 0.5rem;
+section {
+    margin-bottom: var(--spacing-lg);  /* 24px minimum vertical section rhythm */
 }
 
-/* Standardized Buttons */
+/* ==========================================================================
+   BUTTONS (design.md Section 4 - Buttons & States)
+   All interactive buttons use pill shape (rounded.full = 9999px)
+   ========================================================================== */
 .btn {
-    border-radius: var(--border-radius);
-    font-weight: 500;
-    padding: 0.5rem 1rem;
-    font-size: 0.95rem;
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;                   /* button-sm: 14px */
+    font-weight: 400;                  /* button-sm: 400 */
+    line-height: 1.5;                  /* button-sm: 1.5 */
+    letter-spacing: 0px;
+    border-radius: var(--rounded-full) !important; /* 9999px pill shape */
+    padding: 2px 15px;
+    min-height: 28px;
+    box-shadow: none !important;
     transition: var(--transition);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
+    gap: var(--spacing-xxs);
+    text-decoration: none !important;
 }
 
-.btn:focus, 
-.btn:active:focus {
-    box-shadow: 0 0 0 0.2rem rgba(179, 38, 45, 0.25);
-    outline: none;
+.btn-lg {
+    font-size: 16px;                   /* button-md: 16px */
+    font-weight: 400;
+    line-height: 1;
+    min-height: 44px;
+    padding: var(--spacing-sm) var(--spacing-lg);
 }
 
-.btn-primary {
-    background-color: var(--primary);
-    border-color: var(--primary);
-    color: #ffffff;
+.btn-xs {
+    font-size: 12px;                   /* button-xs: 12px */
+    font-weight: 400;
+    line-height: 2;
 }
 
-.btn-primary:hover, 
-.btn-primary:focus {
-    background-color: var(--primary-dark);
-    border-color: var(--primary-dark);
-    color: #ffffff;
+.btn:focus,
+.btn:active:focus,
+.btn:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
 }
 
-.btn-outline-primary {
-    color: var(--primary);
-    border-color: var(--primary);
-    background-color: transparent;
+.btn:active {
+    transform: scale(0.98);            /* button-active state */
 }
 
-.btn-outline-primary:hover, 
-.btn-outline-primary:focus {
-    background-color: var(--primary);
-    border-color: var(--primary);
-    color: #ffffff;
+.btn:disabled,
+.btn.disabled {
+    opacity: 0.5;                      /* button-disabled state */
 }
 
-.btn-secondary {
-    background-color: var(--secondary);
-    border-color: var(--secondary);
-    color: #ffffff;
+/* Primary / Filled Button (design.md button-filled-sm) */
+.btn-primary,
+.btn-danger {
+    background-color: var(--color-brand-red); /* rgb(187, 39, 49) / #BB2731 */
+    border: none;
+    color: var(--color-surface) !important;   /* #FFFFFF */
 }
 
-.btn-secondary:hover, 
-.btn-secondary:focus {
-    background-color: var(--secondary-dark);
-    border-color: var(--secondary-dark);
-    color: #ffffff;
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-danger:hover,
+.btn-danger:focus {
+    background-color: var(--color-btn-hover-bg) !important; /* #052A45 */
+    color: var(--color-surface) !important;                 /* #FFFFFF */
+    border-color: var(--color-canvas) !important;           /* #000000 */
+    box-shadow: none !important;
 }
 
+/* Brand Blue CTA Variant */
+.btn-cta-primary {
+    background-color: var(--color-primary);   /* #0071FE */
+    border: var(--border-thin) solid var(--color-primary);
+    color: var(--color-surface) !important;
+}
+
+.btn-cta-primary:hover,
+.btn-cta-primary:focus {
+    background-color: var(--color-link-hover);
+    border-color: var(--color-link-hover);
+    color: var(--color-surface) !important;
+}
+
+/* Outline Button (design.md button-outline) */
+.btn-outline,
+.btn-outline-primary,
 .btn-outline-secondary {
-    color: var(--secondary-dark);
-    border-color: var(--secondary);
     background-color: transparent;
+    color: var(--color-canvas) !important;    /* #000000 */
+    border: 2px solid var(--color-accent-1) !important; /* 2px solid #B22A2E */
+    padding: var(--spacing-xs) var(--spacing-md);
+    min-height: 45px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
 }
 
-.btn-outline-secondary:hover {
-    background-color: var(--secondary);
-    border-color: var(--secondary);
-    color: #ffffff;
+.btn-sm.btn-outline-secondary,
+.btn-sm.btn-outline-primary {
+    min-height: 30px;
+    padding: 4px var(--spacing-sm);
 }
 
-.btn-light {
-    background-color: #ffffff;
-    border-color: var(--border-color);
-    color: var(--text-primary);
+.btn-outline:hover,
+.btn-outline-primary:hover,
+.btn-outline-secondary:hover,
+.btn-outline-secondary.active,
+.btn-check:checked + .btn-outline-secondary {
+    color: var(--buttonColor) !important;     /* #B22A2E */
+    background-color: var(--color-active-bg) !important;
+    border-color: var(--color-accent-1) !important;
 }
 
-.btn-light:hover {
-    background-color: var(--background-light);
-    border-color: #d1d5db;
-    color: var(--primary);
+/* Secondary Accent Button */
+.btn-secondary {
+    background-color: var(--color-accent);    /* #FF7272 */
+    border: none;
+    color: var(--color-surface) !important;
 }
 
-/* Forms & Inputs */
-.form-control, 
-.form-select {
-    border-radius: var(--border-radius);
-    border: 1px solid var(--border-color);
-    padding: 0.55rem 0.85rem;
-    font-size: 0.95rem;
-    color: var(--text-primary);
-    background-color: #ffffff;
+.btn-secondary:hover,
+.btn-secondary:focus {
+    background-color: var(--color-accent-1);
+    color: var(--color-surface) !important;
+}
+
+/* Filled Icon / Light Button (design.md button-filled) */
+.btn-light,
+.button-filled {
+    background-color: var(--color-hairline);  /* #EBEBEB */
+    border: var(--border-thin) solid var(--color-hairline);
+    color: var(--color-canvas);
+    min-height: 44px;
+}
+
+.btn-light:hover,
+.button-filled:hover {
+    opacity: 1;
+    border-color: currentcolor;
+    background-color: var(--color-hairline);
+    color: var(--color-canvas);
+}
+
+/* Icon Button (design.md button-icon & button-icon-2) */
+.button-icon,
+.button-icon-2 {
+    background-color: var(--color-accent);    /* #FF7272 */
+    color: var(--color-surface) !important;   /* #FFFFFF */
+    padding: var(--spacing-xxs);              /* 4px */
+    border-radius: var(--rounded-full) !important;
+    border: var(--border-thin) solid transparent;
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+    line-height: 1.5;
+    box-shadow: var(--shadow-icon);           /* rgba(0, 0, 0, 0.25) -2px 2px 6px 0px */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: var(--transition);
 }
 
-.form-control:focus, 
+.button-icon-2 {
+    font-size: 16px;
+}
+
+.button-icon:hover,
+.button-icon-2:hover {
+    transform: scale(1.1);
+    opacity: 0.9;
+    color: var(--color-surface) !important;
+}
+
+/* ==========================================================================
+   FORMS & INPUTS (design.md Section 4 - Inputs & Forms)
+   All form inputs are pill-shaped (rounded.full = 9999px) with 1px hairline border
+   ========================================================================== */
+.form-control,
+.form-select {
+    background-color: var(--color-surface);   /* #FFFFFF */
+    color: var(--color-canvas);               /* #000000 */
+    border-radius: var(--rounded-full);       /* 9999px pill shape */
+    border: var(--border-thin) solid var(--color-hairline); /* 1px solid #EBEBEB */
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;                          /* body-md: 15px */
+    font-weight: 400;
+    line-height: 1.5;
+    min-height: 28px;
+    box-shadow: none !important;
+    transition: var(--transition);
+}
+
+textarea.form-control {
+    border-radius: var(--rounded-md);         /* 8px for multi-line textarea */
+}
+
+.form-control:hover,
+.form-select:hover {
+    border-color: var(--textPriceNew);        /* #0071FE */
+}
+
+.form-control:focus,
 .form-select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 0.2rem rgba(179, 38, 45, 0.15);
-    outline: none;
+    background-color: var(--color-surface);
+    color: var(--color-canvas);
+    border-color: var(--textPriceNew);        /* #0071FE */
+    outline: none !important;
+    box-shadow: none !important;
 }
 
-/* Standard Badges */
+.form-control:disabled,
+.form-select:disabled {
+    color: var(--color-disabled-text);        /* #999999 */
+    background-color: var(--color-surface);   /* #FFFFFF */
+    opacity: 0.5;
+}
+
+/* Input group adjustments for pill controls */
+.input-group > .form-control {
+    border-radius: 0 !important;
+}
+
+.input-group > .btn:first-child {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    min-height: 32px;
+}
+
+.input-group > .btn:last-child {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    min-height: 32px;
+}
+
+/* ==========================================================================
+   CARDS, CONTAINERS & BADGES (design.md Section 4 & 6)
+   Flat Base Elevation Strategy (no shadow on cards, 8px border-radius, 16px padding)
+   ========================================================================== */
+.card {
+    background-color: var(--color-surface);   /* #FFFFFF */
+    color: var(--color-canvas);               /* #000000 */
+    border-radius: var(--rounded-md) !important; /* 8px */
+    border: var(--border-thin) solid var(--color-hairline) !important;
+    box-shadow: none !important;              /* Flat base elevation */
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;                          /* body-lg */
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.shadow-sm,
+.shadow {
+    box-shadow: none !important;              /* Enforce flat card elevation per design.md */
+}
+
+/* Badges (design.md badge-text & badge-text-sm) */
 .badge {
-    border-radius: var(--border-radius);
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
     font-weight: 500;
-    padding: 0.35em 0.6em;
+    line-height: 1.25;
+    border-radius: var(--rounded-xs);         /* 3px */
+    padding: 2px var(--spacing-xs);
 }
 
-.badge-primary, 
+.badge-text {
+    background-color: transparent;
+    color: var(--color-canvas);
+    border-radius: var(--rounded-none);       /* 0px */
+    border: none;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    padding: 0;
+    height: 42px;
+}
+
+.badge-text-sm {
+    background-color: transparent;
+    color: var(--color-badge-red);            /* #AF272E */
+    border-radius: var(--rounded-xs);         /* 3px */
+    border: none;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.25;
+    padding: 0;
+    height: 20px;
+}
+
+.badge-primary,
 .bg-primary {
-    background-color: var(--primary) !important;
-    color: #ffffff;
+    background-color: var(--color-primary) !important;
+    color: var(--color-surface) !important;
 }
 
-.badge-secondary, 
+.badge-secondary,
 .bg-secondary {
-    background-color: var(--secondary) !important;
-    color: #ffffff;
+    background-color: var(--color-accent) !important;
+    color: var(--color-surface) !important;
+}
+
+.bg-danger {
+    background-color: var(--color-accent-1) !important;
+    color: var(--color-surface) !important;
 }
 
 .badge-primary-light {
-    background-color: var(--primary-light);
-    color: var(--primary-dark);
+    background-color: var(--color-neutral-1);
+    color: var(--color-accent-1);
 }
 
 /* Standard Tables */
 .table {
-    border-color: var(--border-color);
+    border-color: var(--color-hairline);
 }
 
 .table thead th {
-    background-color: var(--background-light);
-    color: var(--text-primary);
-    font-weight: 600;
-    border-bottom: 2px solid var(--border-color);
+    background-color: var(--color-neutral-1);
+    color: var(--color-canvas);
+    font-weight: 500;
+    border-bottom: var(--border-thin) solid var(--color-hairline);
 }
 
-/* Utility classes */
+/* Utility Classes Mapped to Design System */
 .text-primary-brand {
-    color: var(--primary) !important;
+    color: var(--color-primary) !important;
 }
 
 .text-secondary-brand {
-    color: var(--secondary) !important;
+    color: var(--color-accent) !important;
+}
+
+.text-danger {
+    color: var(--color-accent-1) !important;
+}
+
+.text-info,
+.alert-info {
+    color: var(--color-info) !important;
 }
 
 .bg-primary-brand {
-    background-color: var(--primary) !important;
+    background-color: var(--color-primary) !important;
 }
 
-.bg-light-brand {
-    background-color: var(--background-light) !important;
+.bg-light-brand,
+.bg-light {
+    background-color: var(--color-neutral-1) !important;
 }
 
+.border,
+.border-bottom,
+.border-top,
 .border-brand {
-    border-color: var(--border-color) !important;
+    border-color: var(--color-hairline) !important;
 }

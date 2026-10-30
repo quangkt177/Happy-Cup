@@ -1,65 +1,66 @@
 /* ==========================================================================
    DESIGN SYSTEM - RESPONSIVE STYLES
-   Breakpoints: 320px, 375px, 576px, 768px, 992px, 1200px, 1440px
+   Source: Highlands Coffee Order Design System (design.md Section 8)
+   Measured Breakpoints: 375px, 768px, 1024px, 1280px, 1440px
    ========================================================================== */
 
-/* Tránh tràn ngang toàn trang */
+/* Prevent horizontal overflow */
 html, body {
     overflow-x: hidden;
     width: 100%;
 }
 
 /* --------------------------------------------------------------------------
-   Desktop Lớn (>= 1440px)
+   Global Responsive Invariants (design.md Section 8 & 9)
+   - Max container width remains 1920px across all breakpoints
+   - Horizontal section padding remains 12px (spacing.sm) across all sizes
+   - Typography remains constant: 22.4px largest heading, 16px body font
+   - Navigation remains flat & non-collapsing (menuToggleVisible: false)
    -------------------------------------------------------------------------- */
-@media (min-width: 1440px) {
-    .product-grid {
-        grid-template-columns: repeat(5, 1fr);
-    }
+.ez-container {
+    max-width: 1920px;
+    padding-left: var(--spacing-sm);  /* 12px */
+    padding-right: var(--spacing-sm); /* 12px */
 }
 
 /* --------------------------------------------------------------------------
-   Desktop Tiêu chuẩn (1200px - 1439px)
+   Large Desktop (>= 1440px) & Desktop (>= 1280px)
+   Grid: 3 columns, Navigation: full links visible
    -------------------------------------------------------------------------- */
-@media (min-width: 1200px) and (max-width: 1439.98px) {
-    .product-grid {
-        grid-template-columns: repeat(4, 1fr);
-    }
-}
-
-/* --------------------------------------------------------------------------
-   Desktop Nhỏ & Tablet Ngang (992px - 1199.98px)
-   -------------------------------------------------------------------------- */
-@media (max-width: 1199.98px) {
-    :root {
-        --container-width: 960px;
-    }
-
-    .hero-title {
-        font-size: 1.85rem;
-    }
-
-    .hero-illustration {
-        font-size: 11rem;
-        right: 10px;
-    }
-
+@media (min-width: 1280px) {
     .product-grid {
         grid-template-columns: repeat(3, 1fr);
+        gap: var(--spacing-lg);       /* 24px */
     }
 }
 
 /* --------------------------------------------------------------------------
-   Tablet Dọc (768px - 991.98px)
+   Large Tablet (1024px - 1279.98px)
+   Grid: 1 column (reflow occurs below 1280px)
    -------------------------------------------------------------------------- */
-@media (max-width: 991.98px) {
-    :root {
-        --container-width: 720px;
+@media (max-width: 1279.98px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);       /* 24px */
     }
 
+    .product-card {
+        border-radius: var(--rounded-md); /* 8px */
+    }
+
+    .product-body {
+        padding: var(--spacing-md);       /* 16px */
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Tablet (768px - 1023.98px)
+   Grid: 1 column, Non-collapsing horizontal navigation
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023.98px) {
     .site-header .header-inner {
         flex-wrap: wrap;
-        gap: 12px;
+        gap: var(--spacing-sm);       /* 12px */
     }
 
     .header-search {
@@ -69,164 +70,116 @@ html, body {
     }
 
     .header-hotline {
-        display: none; /* Ẩn hotline trên tablet để tiết kiệm không gian */
+        display: none;
+    }
+
+    /* Navigation remains visible and flat (no hamburger collapse) */
+    .site-navbar .navbar-toggler {
+        display: none !important;
+    }
+
+    .site-navbar .navbar-collapse {
+        display: flex !important;
     }
 
     .site-navbar .navbar-nav {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 8px 0;
-    }
-
-    .site-navbar .nav-link {
-        width: 100%;
-        padding: 10px 16px !important;
-        border-bottom: none;
-        border-left: 3px solid transparent;
-    }
-
-    .site-navbar .nav-link.active {
-        border-left-color: var(--secondary);
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        gap: var(--spacing-xs);       /* 8px */
     }
 
     .hero-banner {
-        min-height: 280px;
-        padding: 28px 20px;
+        min-height: 260px;
+        padding: var(--spacing-lg);   /* 24px */
     }
 
     .hero-illustration {
         display: none;
     }
-
-    .product-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-    }
 }
 
 /* --------------------------------------------------------------------------
-   Mobile Lớn (576px - 767.98px)
+   Mobile (375px - 767.98px)
+   Grid: 1 column, Constant typography (22.4px heading, 16px body),
+   Touch targets >= 30px x 30px, 12px icon spacing
    -------------------------------------------------------------------------- */
 @media (max-width: 767.98px) {
-    :root {
-        --container-width: 540px;
-    }
-
     .site-header {
-        padding: 10px 0;
+        padding: var(--spacing-sm) 0; /* 12px */
     }
 
-    .site-logo {
-        font-size: 1.25rem;
-    }
-
-    .site-logo .logo-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 1.1rem;
+    .header-actions {
+        gap: var(--spacing-sm);       /* 12px minimum between interactive elements */
     }
 
     .header-btn span {
-        display: none; /* Ẩn text "Tài khoản", chỉ giữ icon */
+        display: none;
+    }
+
+    .header-btn {
+        padding: var(--spacing-xs) var(--spacing-sm);
+        min-width: 40px;
+        min-height: 40px;
+        justify-content: center;
     }
 
     .header-cart span:not(.cart-badge) {
-        display: none; /* Chỉ hiện icon giỏ và badge số lượng */
+        display: none;
     }
 
     .header-cart {
-        padding: 8px 12px;
+        padding: var(--spacing-xs) var(--spacing-sm);
+        min-width: 40px;
+        min-height: 40px;
+        justify-content: center;
     }
 
-    .hero-banner {
-        min-height: 240px;
-        padding: 24px 18px;
+    /* Typography remains unscaled per design.md Section 8 */
+    body {
+        font-size: 16px;
+        line-height: 1.5;
     }
 
-    .hero-title {
-        font-size: 1.5rem;
-    }
-
-    .hero-desc {
-        font-size: 0.88rem;
-        margin-bottom: 18px;
+    h1, h2, .h1, .h2, .hero-title, .section-title {
+        font-size: 22.4px;
+        line-height: 1.2;
     }
 
     .product-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
+        grid-template-columns: 1fr;   /* 1 column on mobile */
+        gap: var(--spacing-md);       /* 16px */
+    }
+
+    .product-card {
+        border-radius: var(--rounded-md); /* 8px */
     }
 
     .product-body {
-        padding: 10px;
+        padding: var(--spacing-md);       /* 16px */
     }
 
-    .product-title {
-        font-size: 0.9rem;
-    }
-
-    .product-price {
-        font-size: 1rem;
-    }
-
-    .product-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 0.9rem;
+    /* Minimum 30px x 30px touch target on icon buttons */
+    .product-btn,
+    .header-search .search-btn,
+    .button-icon {
+        width: 30px;
+        height: 30px;
     }
 
     .footer-top {
-        padding: 30px 0 15px;
+        padding: var(--spacing-lg) 0 var(--spacing-md);
     }
 }
 
 /* --------------------------------------------------------------------------
-   Mobile Tiêu chuẩn (375px - 575.98px)
+   Compact Mobile (<= 375px)
    -------------------------------------------------------------------------- */
-@media (max-width: 575.98px) {
-    .ez-container {
-        padding-right: 12px;
-        padding-left: 12px;
-    }
-
-    .product-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-    }
-
-    .voucher-card {
-        padding: 10px 12px;
-    }
-
-    .voucher-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 1.1rem;
-    }
-
-    .voucher-code {
-        font-size: 0.85rem;
-    }
-}
-
-/* --------------------------------------------------------------------------
-   Mobile Siêu nhỏ (<= 374.98px - đặc biệt 320px)
-   -------------------------------------------------------------------------- */
-@media (max-width: 374.98px) {
+@media (max-width: 375px) {
     .site-logo .logo-tagline {
         display: none;
     }
 
     .product-grid {
-        grid-template-columns: 1fr; /* 1 cột trên màn hình siêu hẹp 320px */
-    }
-
-    .hero-title {
-        font-size: 1.3rem;
-    }
-
-    .hero-btn {
-        padding: 8px 18px;
-        font-size: 0.85rem;
+        grid-template-columns: 1fr;
     }
 }
