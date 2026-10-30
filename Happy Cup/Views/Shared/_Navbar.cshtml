@@ -21,22 +21,23 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link @(!string.IsNullOrEmpty(Context.Request.Query["categoryId"]) ? "active" : "")" 
-                       asp-controller="Home" asp-action="Index">
+                    <a class="nav-link @(currentController == "Product" ? "active" : "")" 
+                       asp-controller="Product" asp-action="Index">
                         <i class="bi bi-cup-straw"></i>
                         <span>THỰC ĐƠN</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#vouchers">
+                    <a class="nav-link" href="/#vouchers">
                         <i class="bi bi-tag"></i>
                         <span>KHUYẾN MÃI</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#about">
-                        <i class="bi bi-info-circle"></i>
-                        <span>VỀ EZ COFFEE</span>
+                    <a class="nav-link @(currentController == "Cart" ? "active" : "")" 
+                       asp-controller="Cart" asp-action="Index">
+                        <i class="bi bi-cart3"></i>
+                        <span>GIỎ HÀNG</span>
                     </a>
                 </li>
                 <li class="nav-item">

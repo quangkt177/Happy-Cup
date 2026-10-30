@@ -1,0 +1,126 @@
+@model Models.DTO.CartDto
+@{
+    ViewData["Title"] = "Thanh Toán Đơn Hàng - EZ Coffee";
+}
+
+<div class="py-4">
+    <div class="ez-container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0 bg-white p-3 rounded shadow-sm">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted"><i class="bi bi-house-door"></i> Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Cart" asp-action="Index" class="text-decoration-none text-muted">Giỏ hàng</a></li>
+                <li class="breadcrumb-item active text-danger fw-semibold" aria-current="page">Xác nhận đơn & Thanh toán</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Form thông tin giao hàng & phương thức thanh toán -->
+            <div class="col-lg-7 col-12">
+                <div class="card border-0 shadow-sm rounded-3 bg-white p-4 mb-4">
+                    <h2 class="h5 fw-bold text-dark mb-3 pb-2 border-bottom">
+                        <i class="bi bi-geo-alt-fill text-danger me-2"></i>1. Thông Tin Nhận Hàng
+                    </h2>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Họ và tên người nhận <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" placeholder="Nguyễn Văn A" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" placeholder="0987 654 321" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Địa chỉ giao hàng chi tiết <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Ghi chú giao hàng</label>
+                            <textarea class="form-control" rows="2" placeholder="Ví dụ: Gọi trước khi giao, gửi bảo vệ tòa nhà..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-3 bg-white p-4">
+                    <h2 class="h5 fw-bold text-dark mb-3 pb-2 border-bottom">
+                        <i class="bi bi-wallet2 text-danger me-2"></i>2. Phương Thức Thanh Toán
+                    </h2>
+
+                    <div class="d-flex flex-column gap-2">
+                        <div class="form-check p-3 border rounded">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="cod" checked>
+                            <label class="form-check-label fw-semibold text-dark ms-2" for="cod">
+                                <i class="bi bi-cash-coin text-success me-2 fs-5"></i> Thanh toán tiền mặt khi nhận hàng (COD)
+                            </label>
+                        </div>
+
+                        <div class="form-check p-3 border rounded">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="vnpay">
+                            <label class="form-check-label fw-semibold text-dark ms-2" for="vnpay">
+                                <i class="bi bi-qr-code text-primary me-2 fs-5"></i> Thanh toán trực tuyến (VNPAY / Momo / QR Code)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tóm tắt đơn hàng chuyển sang Checkout -->
+            <div class="col-lg-5 col-12">
+                <div class="card border-0 shadow-sm rounded-3 bg-white p-4 sticky-top" style="top: 20px;">
+                    <h3 class="h5 fw-bold text-dark mb-3 pb-2 border-bottom">
+                        Đơn hàng của bạn (@Model.TotalItems món)
+                    </h3>
+
+                    <div class="checkout-items mb-3" style="max-height: 280px; overflow-y: auto;">
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <div class="pe-2">
+                                    <div class="fw-semibold text-dark small">@item.Quantity x @item.ProductName (Size @item.SizeCode)</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                        Đường: @(item.SugarLevel)% | Đá: @(item.IceLevel)%
+                                        @if (item.Toppings.Any())
+                                        {
+                                            <span> | Topping: @string.Join(", ", item.Toppings.Select(t => t.ToppingName))</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="fw-bold text-danger text-nowrap small">
+                                    @item.TotalPrice.ToString("#,##0") ₫
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Tạm tính:</span>
+                        <span class="fw-semibold text-dark">@Model.SubTotal.ToString("#,##0") ₫</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 small">
+                        <span class="text-muted">Phí giao hàng:</span>
+                        <span class="fw-semibold text-dark">
+                            @(Model.ShippingFee == 0 ? "Miễn phí" : Model.ShippingFee.ToString("#,##0") + " ₫")
+                        </span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <span class="h6 fw-bold text-dark mb-0">Tổng thanh toán:</span>
+                        <span class="h4 fw-bold text-danger mb-0">@Model.TotalAmount.ToString("#,##0") ₫</span>
+                    </div>
+
+                    <div class="alert alert-info py-2 px-3 small mb-3">
+                        <i class="bi bi-info-circle-fill me-1"></i> Module Checkout sẵn sàng tích hợp với Order & Payment service của nhóm.
+                    </div>
+
+                    <button type="button" class="btn btn-danger btn-lg w-100 fw-bold text-uppercase shadow-sm py-3" onclick="alert('Đã sẵn sàng tạo đơn hàng! Tích hợp tiếp theo với Order & Payment service.')">
+                        <i class="bi bi-bag-check-fill me-1"></i> Đặt Hàng Ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

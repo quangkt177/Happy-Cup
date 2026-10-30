@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Models;
+using Models.DTO;
+using Repositories;
+
+namespace Services
+{
+    public class ProductService : IProductService
+    {
+        private readonly CoffeeGoDbContext _context;
+
+        public ProductService(CoffeeGoDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<Category>> GetCategoriesAsync()
+        {
+            return await _context.Categories
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.CategoryId)
+                .ToListAsync();
+        }
+
+        public async Task<List<Product>> GetFeaturedProductsAsync(int count = 12)
+        {
+            return await _context.Products
+                .Include(p => p.Category)
+                .Include(p => p.ProductVariants)
+                .Where(p => p.IsAvailable)
+                .OrderByDescending(p => p.ProductId)
+                .Take(count)
+                .ToListAsync();
+        }
+
+        public async Task<List<Product>> GetProductsAsync(int? categoryId = null, string? search = null, string? sort = null)
+        {
+            var query = _context.Products
+                .Include(p => p.Category)
+                .Include(p => p.ProductVariants)
+                .Where(p => p.IsAvailable);
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(p => p.CategoryId == categoryId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var keyword = search.Trim().ToLower();
+                query = query.Where(p => p.ProductName.ToLower().Contains(keyword) || 
+                                        (p.Description != null && p.Description.ToLower().Contains(keyword)));
+            }
+
+            switch (sort)
+            {
+                case "price_asc":
+                    query = query.OrderBy(p => p.ProductVariants.Min(v => v.Price));
+                    break;
+                case "price_desc":
+                    query = query.OrderByDescending(p => p.ProductVariants.Max(v => v.Price));
+                    break;
+                case "name_asc":
+                    query = query.OrderBy(p => p.ProductName);
+                    break;
+                default:
+                    query = query.OrderByDescending(p => p.ProductId);
+                    break;
+            }
+
+            return await query.ToListAsync();
+        }
+
+        public async Task<ProductDetailViewModel?> GetProductDetailsAsync(int id)
+        {
+            var product = await _context.Products
+                .Include(p => p.Category)
+                .Include(p => p.ProductVariants.Where(v => v.IsAvailable))
+                .Include(p => p.Toppings.Where(t => t.IsAvailable))
+                .FirstOrDefaultAsync(p => p.ProductId == id && p.IsAvailable);
+
+            if (product == null)
+            {
+                return null;
+            }
+
+            // Nếu sản phẩm chưa liên kết topping riêng qua ProductTopping, cho phép chọn các Topping phổ biến đang hoạt động
+            var toppings = product.Toppings.ToList();
+            if (!toppings.Any())
+            {
+                toppings = await _context.Toppings
+                    .Where(t => t.IsAvailable)
+                    .OrderBy(t => t.Price)
+                    .ToListAsync();
+            }
+
+            var relatedProducts = await _context.Products
+                .Include(p => p.Category)
+                .Include(p => p.ProductVariants)
+                .Where(p => p.IsAvailable && p.ProductId != id && p.CategoryId == product.CategoryId)
+                .Take(4)
+                .ToListAsync();
+
+            return new ProductDetailViewModel
+            {
+                Product = product,
+                Variants = product.ProductVariants.OrderBy(v => v.Price).ToList(),
+                AvailableToppings = toppings,
+                RelatedProducts = relatedProducts
+            };
+        }
+    }
+}

@@ -38,17 +38,19 @@
         {
             <span class="product-badge">@Model.Category.CategoryName</span>
         }
-        <img src="@displayImg" 
-             alt="@Model.ProductName" 
-             class="product-img" 
-             loading="lazy" 
-             onerror="this.src='https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80';" />
+        <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.ProductId">
+            <img src="@displayImg" 
+                 alt="@Model.ProductName" 
+                 class="product-img" 
+                 loading="lazy" 
+                 onerror="this.src='https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80';" />
+        </a>
     </div>
 
     <div class="product-body">
         <div class="product-cat">@(Model.Category?.CategoryName ?? "Thức Uống")</div>
         <h4 class="product-title" title="@Model.ProductName">
-            <a href="javascript:void(0)">@Model.ProductName</a>
+            <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.ProductId">@Model.ProductName</a>
         </h4>
 
         <div class="product-desc" title="@Model.Description">
@@ -60,9 +62,9 @@
                 <span class="product-price">@priceText</span>
                 <span class="product-price-sub">Giá chuẩn vị</span>
             </div>
-            <button type="button" class="product-btn" title="Thêm vào giỏ hàng">
+            <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.ProductId" class="product-btn" title="Chọn size & Topping">
                 <i class="bi bi-cart-plus"></i>
-            </button>
+            </a>
         </div>
     </div>
 </div>

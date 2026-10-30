@@ -1,0 +1,255 @@
+@model Models.DTO.CartDto
+@{
+    ViewData["Title"] = "Giỏ Hàng Của Bạn - EZ Coffee";
+    var freeShipThreshold = 99000m;
+    var remainingForFreeShip = Math.Max(0, freeShipThreshold - Model.SubTotal);
+    var freeShipPercent = Math.Min(100, (int)((Model.SubTotal / freeShipThreshold) * 100));
+}
+
+<div class="py-4">
+    <div class="ez-container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0 bg-white p-3 rounded shadow-sm">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted"><i class="bi bi-house-door"></i> Trang chủ</a></li>
+                <li class="breadcrumb-item active text-danger fw-semibold" aria-current="page">Giỏ hàng của bạn</li>
+            </ol>
+        </nav>
+
+        @if (Model.Items != null && Model.Items.Any())
+        {
+            <div class="row g-4">
+                <!-- Cart Items List (col-lg-8) -->
+                <div class="col-lg-8 col-12">
+                    <!-- Freeship Progress Bar -->
+                    <div class="card border-0 shadow-sm mb-4 rounded-3 bg-white p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="small fw-bold text-dark">
+                                <i class="bi bi-truck text-danger me-1"></i>
+                                @if (remainingForFreeShip == 0)
+                                {
+                                    <span class="text-success"><i class="bi bi-check-circle-fill"></i> Bạn đã đủ điều kiện được <strong>Miễn phí giao hàng</strong>!</span>
+                                }
+                                else
+                                {
+                                    <span>Mua thêm <strong class="text-danger">@remainingForFreeShip.ToString("#,##0") ₫</strong> để được Miễn phí giao hàng</span>
+                                }
+                            </span>
+                            <span class="small text-muted fw-bold">@freeShipPercent%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-danger" role="progressbar" style="width: @freeShipPercent%" aria-valuenow="@freeShipPercent" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+
+                    <!-- Items Table / Cards -->
+                    <div class="card border-0 shadow-sm rounded-3 bg-white">
+                        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h2 class="h5 fw-bold mb-0 text-dark">
+                                Sản phẩm đã chọn (<span id="cartTotalItemsCount">@Model.TotalItems</span>)
+                            </h2>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-plus-lg"></i> Thêm món khác
+                            </a>
+                        </div>
+
+                        <div class="card-body p-0">
+                            @foreach (var item in Model.Items)
+                            {
+                                var itemImg = item.ImageUrl;
+                                if (string.IsNullOrEmpty(itemImg))
+                                {
+                                    itemImg = "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300&auto=format&fit=crop&q=80";
+                                }
+
+                                <div class="p-3 border-bottom cart-item-row" id="cart-row-@item.CartItemId">
+                                    <div class="row align-items-center g-3">
+                                        <!-- Thumbnail -->
+                                        <div class="col-3 col-sm-2">
+                                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId">
+                                                <img src="@itemImg" 
+                                                     alt="@item.ProductName" 
+                                                     class="img-fluid rounded-3 border" 
+                                                     style="aspect-ratio: 1/1; object-fit: cover;" />
+                                            </a>
+                                        </div>
+
+                                        <!-- Item Info -->
+                                        <div class="col-9 col-sm-5">
+                                            <h3 class="h6 fw-bold mb-1">
+                                                <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId" class="text-dark text-decoration-none hover-danger">
+                                                    @item.ProductName
+                                                </a>
+                                            </h3>
+                                            <div class="d-flex flex-wrap gap-1 mb-1">
+                                                <span class="badge bg-danger">Size @item.SizeCode</span>
+                                                <span class="badge bg-light text-dark border">Đường @(item.SugarLevel)%</span>
+                                                <span class="badge bg-light text-dark border">Đá @(item.IceLevel)%</span>
+                                            </div>
+
+                                            @if (item.Toppings != null && item.Toppings.Any())
+                                            {
+                                                <div class="small text-muted">
+                                                    <i class="bi bi-plus-circle text-danger"></i> Topping: 
+                                                    @string.Join(", ", item.Toppings.Select(t => $"{t.ToppingName} (+{t.Price:#,##0}₫)"))
+                                                </div>
+                                            }
+
+                                            @if (!string.IsNullOrWhiteSpace(item.Note))
+                                            {
+                                                <div class="small text-muted fst-italic">
+                                                    <i class="bi bi-chat-left-dots"></i> "@item.Note"
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <!-- Quantity controls -->
+                                        <div class="col-6 col-sm-3">
+                                            <div class="input-group input-group-sm" style="max-width: 120px;">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="updateItemQuantity(@item.CartItemId, -1)">
+                                                    <i class="bi bi-dash"></i>
+                                                </button>
+                                                <input type="text" class="form-control text-center fw-bold bg-white" value="@item.Quantity" readonly id="qty-@item.CartItemId" />
+                                                <button class="btn btn-outline-secondary" type="button" onclick="updateItemQuantity(@item.CartItemId, 1)">
+                                                    <i class="bi bi-plus"></i>
+                                                </button>
+                                            </div>
+                                            <div class="small text-muted mt-1">Đơn giá: @item.UnitPrice.ToString("#,##0") ₫</div>
+                                        </div>
+
+                                        <!-- Total & Remove -->
+                                        <div class="col-6 col-sm-2 text-end">
+                                            <div class="fw-bold text-danger fs-6 mb-2" id="price-@item.CartItemId">
+                                                @item.TotalPrice.ToString("#,##0") ₫
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-link text-danger text-decoration-none p-0" onclick="removeItemFromCart(@item.CartItemId)" title="Xóa món này">
+                                                <i class="bi bi-trash3"></i> Xóa
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary (col-lg-4) -->
+                <div class="col-lg-4 col-12">
+                    <div class="card border-0 shadow-sm rounded-3 bg-white p-4 sticky-top" style="top: 20px;">
+                        <h3 class="h5 fw-bold text-dark mb-3 pb-2 border-bottom">Tóm tắt đơn hàng</h3>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Tạm tính:</span>
+                            <span class="fw-semibold text-dark" id="cartSubTotal">@Model.SubTotal.ToString("#,##0") ₫</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Phí giao hàng:</span>
+                            <span class="fw-semibold text-dark" id="cartShippingFee">
+                                @(Model.ShippingFee == 0 ? "Miễn phí" : Model.ShippingFee.ToString("#,##0") + " ₫")
+                            </span>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between align-items-baseline mb-4">
+                            <span class="h6 fw-bold text-dark mb-0">Tổng thanh toán:</span>
+                            <span class="h4 fw-bold text-danger mb-0" id="cartTotalAmount">@Model.TotalAmount.ToString("#,##0") ₫</span>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <a asp-action="Checkout" class="btn btn-danger btn-lg fw-bold text-uppercase shadow-sm py-3">
+                                <i class="bi bi-credit-card-2-front me-1"></i> Tiến hành thanh toán
+                            </a>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Tiếp tục chọn món
+                            </a>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top text-center text-muted small">
+                            <i class="bi bi-shield-lock-fill text-success me-1"></i> Thanh toán an toàn & bảo mật
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Empty Cart Display -->
+            <div class="bg-white rounded-3 shadow-sm p-5 text-center my-4 border">
+                <div class="mb-3">
+                    <i class="bi bi-cart-x text-muted" style="font-size: 5rem;"></i>
+                </div>
+                <h2 class="h4 fw-bold text-dark mb-2">Giỏ hàng của bạn đang trống</h2>
+                <p class="text-muted mb-4">Bạn chưa chọn món thức uống hay bánh ngọt nào. Hãy khám phá thực đơn thơm ngon của EZ Coffee nhé!</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-danger btn-lg px-4 py-2 fw-semibold">
+                    <i class="bi bi-cup-hot me-1"></i> Khám phá thực đơn ngay
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateItemQuantity(cartItemId, delta) {
+            const qtyEl = document.getElementById('qty-' + cartItemId);
+            let currentQty = parseInt(qtyEl.value) || 1;
+            if (currentQty + delta <= 0) {
+                if (!confirm('Bạn có chắc muốn xóa món này khỏi giỏ hàng?')) {
+                    return;
+                }
+            }
+
+            fetch('/Cart/UpdateQuantity', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: new URLSearchParams({
+                    cartItemId: cartItemId,
+                    delta: delta
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                location.reload();
+            });
+        }
+
+        function removeItemFromCart(cartItemId) {
+            if (!confirm('Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+                return;
+            }
+
+            fetch('/Cart/RemoveItem', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: new URLSearchParams({
+                    cartItemId: cartItemId
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                location.reload();
+            });
+        }
+    </script>
+}

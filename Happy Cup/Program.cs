@@ -1,4 +1,5 @@
 using Repositories;
+using Services;
 
 namespace Happy_Cup
 {
@@ -11,6 +12,11 @@ namespace Happy_Cup
             // Add services to the container.
             builder.Services.AddControllersWithViews();
             builder.Services.AddDbContext<CoffeeGoDbContext>();
+            builder.Services.AddHttpContextAccessor();
+
+            // Business Services
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<ICartService, CartService>();
 
             var app = builder.Build();
 
@@ -18,7 +24,6 @@ namespace Happy_Cup
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 

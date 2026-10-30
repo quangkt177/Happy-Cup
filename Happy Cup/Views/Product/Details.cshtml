@@ -1,0 +1,452 @@
+@model Models.DTO.ProductDetailViewModel
+@{
+    ViewData["Title"] = Model.Product.ProductName + " - Thực Đơn EZ Coffee";
+
+    var defaultVariant = Model.Variants.FirstOrDefault();
+    var defaultPrice = defaultVariant?.Price ?? 29000;
+
+    var displayImg = Model.Product.ImageUrl;
+    if (string.IsNullOrEmpty(displayImg))
+    {
+        var catName = Model.Product.Category?.CategoryName?.ToLower() ?? "";
+        if (catName.Contains("bánh"))
+        {
+            displayImg = "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700&auto=format&fit=crop&q=80";
+        }
+        else if (catName.Contains("trà") || catName.Contains("tea"))
+        {
+            displayImg = "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=700&auto=format&fit=crop&q=80";
+        }
+        else if (catName.Contains("đá xay") || catName.Contains("freeze"))
+        {
+            displayImg = "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=700&auto=format&fit=crop&q=80";
+        }
+        else
+        {
+            displayImg = "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=700&auto=format&fit=crop&q=80";
+        }
+    }
+}
+
+<div class="py-4">
+    <div class="ez-container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0 bg-white p-3 rounded shadow-sm">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted"><i class="bi bi-house-door"></i> Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" asp-route-categoryId="@Model.Product.CategoryId" class="text-decoration-none text-muted">@Model.Product.Category?.CategoryName</a></li>
+                <li class="breadcrumb-item active text-danger fw-semibold" aria-current="page">@Model.Product.ProductName</li>
+            </ol>
+        </nav>
+
+        <!-- Product Details Box -->
+        <div class="bg-white rounded-3 shadow-sm p-4 p-lg-5 mb-5 border">
+            <div class="row g-5">
+                <!-- Left: Product Image -->
+                <div class="col-lg-5 col-md-6">
+                    <div class="product-gallery text-center position-relative">
+                        <span class="badge bg-danger position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill fs-6">
+                            @(Model.Product.Category?.CategoryName ?? "Thức Uống")
+                        </span>
+                        <img id="mainProductImg" 
+                             src="@displayImg" 
+                             alt="@Model.Product.ProductName" 
+                             class="img-fluid rounded-4 shadow-sm w-100" 
+                             style="max-height: 480px; object-fit: cover;"
+                             onerror="this.src='https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=700&auto=format&fit=crop&q=80';" />
+
+                        <div class="row g-2 mt-3">
+                            <div class="col-4">
+                                <div class="p-2 border rounded text-center small text-muted bg-light">
+                                    <i class="bi bi-shield-check text-danger fs-5 d-block mb-1"></i>
+                                    100% Nguyên chất
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 border rounded text-center small text-muted bg-light">
+                                    <i class="bi bi-cup-hot text-danger fs-5 d-block mb-1"></i>
+                                    Pha chế tức thì
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 border rounded text-center small text-muted bg-light">
+                                    <i class="bi bi-truck text-danger fs-5 d-block mb-1"></i>
+                                    Giao nhanh 30p
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Product Options Form -->
+                <div class="col-lg-7 col-md-6">
+                    <form id="addToCartForm" method="post" asp-controller="Cart" asp-action="AddToCart">
+                        <input type="hidden" name="ProductId" value="@Model.Product.ProductId" />
+
+                        <h1 class="h2 fw-bold text-dark mb-2">@Model.Product.ProductName</h1>
+                        <p class="text-muted mb-3">
+                            @(string.IsNullOrEmpty(Model.Product.Description) ? "Thưởng thức hương vị đậm đà nguyên bản được tuyển chọn từ vùng cao nguyên đất đỏ, pha chế tỉ mỉ từng giọt." : Model.Product.Description)
+                        </p>
+
+                        <!-- Price display -->
+                        <div class="d-flex align-items-baseline gap-3 mb-4 p-3 rounded-3" style="background: var(--primary-light);">
+                            <span class="fs-2 fw-bold text-danger" id="displayUnitPrice">@defaultPrice.ToString("#,##0") ₫</span>
+                            <span class="text-muted small text-decoration-line-through d-none" id="originalPrice"></span>
+                            <span class="badge bg-warning text-dark px-2 py-1"><i class="bi bi-award-fill"></i> Hương vị chuẩn</span>
+                        </div>
+
+                        <!-- 1. Chọn Size (Variants) -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold d-block text-dark">
+                                <i class="bi bi-cup me-1 text-danger"></i> Chọn Size <span class="text-danger">*</span>
+                            </label>
+                            <div class="d-flex flex-wrap gap-2" id="sizeOptions">
+                                @if (Model.Variants != null && Model.Variants.Any())
+                                {
+                                    for (int i = 0; i < Model.Variants.Count; i++)
+                                    {
+                                        var variant = Model.Variants[i];
+                                        var isChecked = i == 0 ? "checked" : "";
+                                        var activeClass = i == 0 ? "active border-danger bg-light" : "";
+                                        var sizeLabel = variant.SizeCode switch
+                                        {
+                                            "S" => "Nhỏ (S)",
+                                            "M" => "Vừa (M)",
+                                            "L" => "Lớn (L)",
+                                            _ => variant.SizeCode
+                                        };
+
+                                        <label class="btn btn-outline-secondary size-btn px-4 py-2 text-start position-relative @activeClass" style="min-width: 120px;">
+                                            <input type="radio" 
+                                                   name="VariantId" 
+                                                   value="@variant.VariantId" 
+                                                   data-price="@variant.Price" 
+                                                   class="btn-check" 
+                                                   id="variant_@variant.VariantId" 
+                                                   @isChecked />
+                                            <div class="fw-bold">@sizeLabel</div>
+                                            <div class="small text-danger fw-semibold">@variant.Price.ToString("#,##0") ₫</div>
+                                        </label>
+                                    }
+                                }
+                                else
+                                {
+                                    <input type="hidden" name="VariantId" value="1" data-price="29000" />
+                                    <div class="alert alert-warning py-2 mb-0">Tiêu chuẩn (M) - 29.000 ₫</div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- 2. Chọn Mức Đường -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold d-block text-dark">
+                                <i class="bi bi-droplet-half me-1 text-danger"></i> Chọn Mức Đường
+                            </label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="SugarLevel" id="sugar0" value="0" autocomplete="off">
+                                <label class="btn btn-outline-secondary" for="sugar0">0%</label>
+
+                                <input type="radio" class="btn-check" name="SugarLevel" id="sugar25" value="25" autocomplete="off">
+                                <label class="btn btn-outline-secondary" for="sugar25">25%</label>
+
+                                <input type="radio" class="btn-check" name="SugarLevel" id="sugar50" value="50" autocomplete="off">
+                                <label class="btn btn-outline-secondary" for="sugar50">50%</label>
+
+                                <input type="radio" class="btn-check" name="SugarLevel" id="sugar75" value="75" autocomplete="off">
+                                <label class="btn btn-outline-secondary" for="sugar75">75%</label>
+
+                                <input type="radio" class="btn-check" name="SugarLevel" id="sugar100" value="100" autocomplete="off" checked>
+                                <label class="btn btn-outline-secondary" for="sugar100">100%</label>
+                            </div>
+                        </div>
+
+                        <!-- 3. Chọn Mức Đá -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold d-block text-dark">
+                                <i class="bi bi-snow2 me-1 text-danger"></i> Chọn Mức Đá
+                            </label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="IceLevel" id="ice0" value="0" autocomplete="off">
+                                <label class="btn btn-outline-secondary" for="ice0">0%</label>
+
+                                <input type="radio" class="btn-check" name="IceLevel" id="ice25" value="25" autocomplete="off">
+                                <label class="btn btn-outline-secondary" for="ice25">25%</label>
+
+                                <input type="radio" class="btn-check" name="IceLevel" id="ice50" value="50" autocomplete="off">
+                                <label class="btn btn-outline-secondary" for="ice50">50%</label>
+
+                                <input type="radio" class="btn-check" name="IceLevel" id="ice75" value="75" autocomplete="off">
+                                <label class="btn btn-outline-secondary" for="ice75">75%</label>
+
+                                <input type="radio" class="btn-check" name="IceLevel" id="ice100" value="100" autocomplete="off" checked>
+                                <label class="btn btn-outline-secondary" for="ice100">100%</label>
+                            </div>
+                        </div>
+
+                        <!-- 4. Chọn Topping -->
+                        @if (Model.AvailableToppings != null && Model.AvailableToppings.Any())
+                        {
+                            <div class="mb-4">
+                                <label class="form-label fw-bold d-block text-dark">
+                                    <i class="bi bi-stars me-1 text-danger"></i> Thêm Topping Yêu Thích
+                                </label>
+                                <div class="row g-2">
+                                    @foreach (var topping in Model.AvailableToppings)
+                                    {
+                                        <div class="col-sm-6">
+                                            <div class="form-check p-3 border rounded bg-light topping-item d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <input class="form-check-input topping-checkbox me-2" 
+                                                           type="checkbox" 
+                                                           name="ToppingIds" 
+                                                           value="@topping.ToppingId" 
+                                                           data-price="@topping.Price" 
+                                                           id="topping_@topping.ToppingId">
+                                                    <label class="form-check-label fw-semibold text-dark" for="topping_@topping.ToppingId">
+                                                        @topping.ToppingName
+                                                    </label>
+                                                </div>
+                                                <span class="text-danger small fw-bold">+@topping.Price.ToString("#,##0") ₫</span>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- 5. Ghi Chú Đặc Biệt -->
+                        <div class="mb-4">
+                            <label for="orderNote" class="form-label fw-bold text-dark">
+                                <i class="bi bi-pencil-square me-1 text-danger"></i> Ghi chú cho Barista
+                            </label>
+                            <input type="text" 
+                                   id="orderNote" 
+                                   name="Note" 
+                                   class="form-control" 
+                                   placeholder="Ví dụ: Mang đi, không lấy ống hút nhựa..." 
+                                   maxlength="200" />
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- 6. Số lượng và Nút Mua -->
+                        <div class="row g-3 align-items-center">
+                            <div class="col-sm-4 col-12">
+                                <label class="form-label small text-muted mb-1">Số lượng:</label>
+                                <div class="input-group">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnDecreaseQty">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                    <input type="number" 
+                                           id="productQty" 
+                                           name="Quantity" 
+                                           class="form-control text-center fw-bold" 
+                                           value="1" 
+                                           min="1" 
+                                           max="99" 
+                                           readonly />
+                                    <button class="btn btn-outline-secondary" type="button" id="btnIncreaseQty">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-8 col-12">
+                                <label class="form-label small text-muted mb-1">Tổng cộng:</label>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-danger w-100 py-2 fw-bold text-uppercase shadow-sm d-flex align-items-center justify-content-center gap-2" id="btnAddToCart">
+                                        <i class="bi bi-cart-plus-fill fs-5"></i>
+                                        <span>Thêm vào giỏ (<span id="totalFormattedPrice">@defaultPrice.ToString("#,##0") ₫</span>)</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feedback Toast Alert -->
+                        <div id="cartAlert" class="alert alert-success mt-3 d-none align-items-center justify-content-between" role="alert">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span id="cartAlertMsg">Đã thêm vào giỏ hàng thành công!</span>
+                            </div>
+                            <a asp-controller="Cart" asp-action="Index" class="btn btn-sm btn-success fw-bold">Xem giỏ hàng</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products Section -->
+        @if (Model.RelatedProducts != null && Model.RelatedProducts.Any())
+        {
+            <div class="mb-5">
+                <div class="section-header mb-4">
+                    <h3 class="section-title">
+                        <i class="bi bi-hand-thumbs-up text-danger"></i> CÓ THỂ BẠN CŨNG THÍCH
+                    </h3>
+                </div>
+                <div class="product-grid">
+                    @foreach (var related in Model.RelatedProducts)
+                    {
+                        <partial name="_ProductCard" model="related" />
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('addToCartForm');
+            const qtyInput = document.getElementById('productQty');
+            const btnDecrease = document.getElementById('btnDecreaseQty');
+            const btnIncrease = document.getElementById('btnIncreaseQty');
+            const displayUnitPrice = document.getElementById('displayUnitPrice');
+            const totalFormattedPrice = document.getElementById('totalFormattedPrice');
+            const cartAlert = document.getElementById('cartAlert');
+            const cartAlertMsg = document.getElementById('cartAlertMsg');
+
+            function getSelectedVariantPrice() {
+                const checkedVariant = document.querySelector('input[name="VariantId"]:checked');
+                if (checkedVariant) {
+                    return parseFloat(checkedVariant.getAttribute('data-price')) || 0;
+                }
+                const hiddenVariant = document.querySelector('input[name="VariantId"]');
+                return hiddenVariant ? parseFloat(hiddenVariant.getAttribute('data-price')) || 0 : 0;
+            }
+
+            function getToppingsTotalPrice() {
+                let total = 0;
+                const checkedToppings = document.querySelectorAll('.topping-checkbox:checked');
+                checkedToppings.forEach(cb => {
+                    total += parseFloat(cb.getAttribute('data-price')) || 0;
+                });
+                return total;
+            }
+
+            function recalculateTotal() {
+                const basePrice = getSelectedVariantPrice();
+                const toppingsPrice = getToppingsTotalPrice();
+                const unitPrice = basePrice + toppingsPrice;
+                const qty = parseInt(qtyInput.value) || 1;
+                const grandTotal = unitPrice * qty;
+
+                const formatter = new Intl.NumberFormat('vi-VN');
+                displayUnitPrice.textContent = formatter.format(unitPrice) + ' ₫';
+                totalFormattedPrice.textContent = formatter.format(grandTotal) + ' ₫';
+            }
+
+            // Size selection listeners
+            document.querySelectorAll('input[name="VariantId"]').forEach(radio => {
+                radio.addEventListener('change', function () {
+                    document.querySelectorAll('.size-btn').forEach(btn => {
+                        btn.classList.remove('active', 'border-danger', 'bg-light');
+                    });
+                    const parent = this.closest('.size-btn');
+                    if (parent) {
+                        parent.classList.add('active', 'border-danger', 'bg-light');
+                    }
+                    recalculateTotal();
+                });
+            });
+
+            // Topping selection listeners
+            document.querySelectorAll('.topping-checkbox').forEach(cb => {
+                cb.addEventListener('change', recalculateTotal);
+            });
+
+            // Quantity buttons
+            btnDecrease.addEventListener('click', function () {
+                let val = parseInt(qtyInput.value) || 1;
+                if (val > 1) {
+                    qtyInput.value = val - 1;
+                    recalculateTotal();
+                }
+            });
+
+            btnIncrease.addEventListener('click', function () {
+                let val = parseInt(qtyInput.value) || 1;
+                if (val < 99) {
+                    qtyInput.value = val + 1;
+                    recalculateTotal();
+                }
+            });
+
+            // AJAX Form submission
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const variantIdInput = document.querySelector('input[name="VariantId"]:checked') || document.querySelector('input[name="VariantId"]');
+                const variantId = parseInt(variantIdInput?.value) || 0;
+                const quantity = parseInt(qtyInput.value) || 1;
+                const sugarLevel = parseInt(document.querySelector('input[name="SugarLevel"]:checked')?.value) || 100;
+                const iceLevel = parseInt(document.querySelector('input[name="IceLevel"]:checked')?.value) || 100;
+                const note = document.getElementById('orderNote').value;
+
+                const toppingIds = [];
+                document.querySelectorAll('.topping-checkbox:checked').forEach(cb => {
+                    toppingIds.push(parseInt(cb.value));
+                });
+
+                const payload = {
+                    productId: parseInt(document.querySelector('input[name="ProductId"]').value),
+                    variantId: variantId,
+                    quantity: quantity,
+                    sugarLevel: sugarLevel,
+                    iceLevel: iceLevel,
+                    note: note,
+                    toppingIds: toppingIds
+                };
+
+                const submitBtn = document.getElementById('btnAddToCart');
+                submitBtn.disabled = true;
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Đang thêm...';
+
+                fetch('/Cart/AddToCart', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(payload)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+
+                    if (data.success) {
+                        cartAlert.classList.remove('d-none');
+                        cartAlert.classList.add('d-flex');
+                        cartAlertMsg.textContent = data.message;
+
+                        // Cập nhật Badge trên Header
+                        const badges = document.querySelectorAll('.cart-badge');
+                        badges.forEach(b => {
+                            b.textContent = data.cartCount;
+                            b.classList.add('animate__animated', 'animate__pulse');
+                        });
+
+                        setTimeout(() => {
+                            cartAlert.classList.add('d-none');
+                            cartAlert.classList.remove('d-flex');
+                        }, 5000);
+                    } else {
+                        alert(data.message || 'Lỗi thêm sản phẩm vào giỏ.');
+                    }
+                })
+                .catch(err => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    console.error(err);
+                    // Fallback gửi form truyền thống
+                    form.submit();
+                });
+            });
+
+            recalculateTotal();
+        });
+    </script>
+}
