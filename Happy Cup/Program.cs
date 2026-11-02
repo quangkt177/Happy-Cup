@@ -1,3 +1,5 @@
+
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Repositories;
 using Services;
@@ -10,18 +12,39 @@ namespace Happy_Cup
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // MVC
             builder.Services.AddControllersWithViews();
 
-            // Đăng ký CoffeeGoDbContext
+            // Database
             builder.Services.AddDbContext<CoffeeGoDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnectionString")));
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString(
+                        "DefaultConnectionString")));
 
-            // Đăng ký Repositories & Services
+            // Repository & Service
             builder.Services.AddScoped<IAdminRepository, AdminRepository>();
             builder.Services.AddScoped<IAdminService, AdminService>();
 
+            // Authentication Cookie
+            builder.Services
+                .AddAuthentication(
+                    CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.LoginPath = "/Auth/Login";
+                    options.AccessDeniedPath = "/Auth/Login";
+                    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+                    options.SlidingExpiration = true;
+                    options.Cookie.HttpOnly = true;
+                    options.Cookie.SecurePolicy =
+                        CookieSecurePolicy.Always;
+                });
+
+            builder.Services.AddAuthorization();
+
+            // Session
             builder.Services.AddHttpContextAccessor();
+
             builder.Services.AddSession(options =>
             {
                 options.IdleTimeout = TimeSpan.FromMinutes(60);
@@ -31,11 +54,10 @@ namespace Happy_Cup
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // Error Handling
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
@@ -43,13 +65,21 @@ namespace Happy_Cup
             app.UseStaticFiles();
 
             app.UseRouting();
+
+            // Session
             app.UseSession();
 
+            // Authentication & Authorization
+            app.UseAuthentication();
             app.UseAuthorization();
 
+            // Attribute routes for Admin controllers
+            app.MapControllers();
+
+            // Default Route: Login
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}");
+                pattern: "{controller=Auth}/{action=Login}/{id?}");
 
             app.Run();
         }
