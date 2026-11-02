@@ -1,0 +1,206 @@
+@model Services.ViewModels.AdminDashboardSummaryDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Thống Kê Doanh Thu Theo Ngày & Tháng";
+    var monthlyStats = ViewBag.MonthlyStats as List<Services.ViewModels.MonthlyRevenueDto> ?? new();
+    var dailyStats = ViewBag.DailyStats as List<Services.ViewModels.DailyRevenueDto> ?? new();
+    int targetYear = ViewBag.TargetYear != null ? (int)ViewBag.TargetYear : DateTime.Now.Year;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: var(--brand-dark);">
+            <i class="bi bi-graph-up-arrow text-danger me-2"></i>Báo Cáo & Thống Kê Doanh Thu
+        </h3>
+        <p class="text-muted mb-0">Phân tích chi tiết số liệu doanh thu và số lượng đơn hàng theo ngày & theo tháng.</p>
+    </div>
+
+    <!-- Year Filter -->
+    <form method="get" action="/Admin/Statistics" class="d-flex align-items-center gap-2">
+        <label class="fw-semibold text-muted small">Chọn năm:</label>
+        <select name="year" class="form-select form-select-sm" style="width: 120px;" onchange="this.form.submit()">
+            @for (int y = DateTime.Now.Year - 2; y <= DateTime.Now.Year + 1; y++)
+            {
+                if (y == targetYear)
+                {
+                    <option value="@y" selected>Năm @y</option>
+                }
+                else
+                {
+                    <option value="@y">Năm @y</option>
+                }
+            }
+        </select>
+    </form>
+</div>
+
+<!-- Chart: 12 Tháng trong Năm -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h5 class="admin-card-title">
+            <i class="bi bi-bar-chart-line-fill text-danger"></i> Doanh Thu 12 Tháng Năm @targetYear
+        </h5>
+        <div class="badge bg-danger-subtle text-danger px-3 py-2 fw-semibold">
+            Tổng cả năm: @monthlyStats.Sum(x => x.Revenue).ToString("N0") đ
+        </div>
+    </div>
+    <div class="admin-card-body">
+        <canvas id="monthlyChart" height="90"></canvas>
+    </div>
+</div>
+
+<!-- Table: Chi tiết từng tháng -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h5 class="admin-card-title">
+            <i class="bi bi-table text-danger"></i> Bảng Thống Kê Chi Tiết 12 Tháng Năm @targetYear
+        </h5>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th>Tháng</th>
+                        <th class="text-center">Số đơn hoàn tất</th>
+                        <th class="text-end">Doanh thu tháng</th>
+                        <th class="text-end">Giá trị trung bình/đơn</th>
+                        <th class="text-center">Tỷ trọng năm</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        decimal totalYearRevenue = monthlyStats.Sum(x => x.Revenue);
+                    }
+                    @foreach (var m in monthlyStats)
+                    {
+                        decimal avg = m.OrderCount > 0 ? m.Revenue / m.OrderCount : 0;
+                        decimal percent = totalYearRevenue > 0 ? (m.Revenue / totalYearRevenue) * 100 : 0;
+                        <tr>
+                            <td class="fw-bold">@m.MonthLabel</td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border px-2 py-1">@m.OrderCount đơn</span>
+                            </td>
+                            <td class="text-end fw-bold text-danger">
+                                @m.Revenue.ToString("N0") đ
+                            </td>
+                            <td class="text-end text-muted">
+                                @avg.ToString("N0") đ
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 6px; max-width: 80px;">
+                                        <div class="progress-bar bg-danger" style="width: @percent%;"></div>
+                                    </div>
+                                    <span class="small text-muted" style="min-width: 40px;">@percent.ToString("0.0")%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Chart: 14 Ngày Gần Nhất -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="admin-card-title">
+            <i class="bi bi-calendar-check text-danger"></i> Xu Hướng Doanh Thu 14 Ngày Gần Nhất
+        </h5>
+    </div>
+    <div class="admin-card-body">
+        <canvas id="daily14Chart" height="90"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // 1. Biểu đồ 12 Tháng
+    const monthLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(monthlyStats.Select(x => x.MonthLabel)));
+    const monthRevenues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(monthlyStats.Select(x => x.Revenue)));
+
+    const ctxMonth = document.getElementById('monthlyChart').getContext('2d');
+    new Chart(ctxMonth, {
+        type: 'bar',
+        data: {
+            labels: monthLabels,
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: monthRevenues,
+                backgroundColor: 'rgba(143, 30, 30, 0.85)',
+                hoverBackgroundColor: '#8F1E1E',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(c) {
+                            return ' ' + c.parsed.y.toLocaleString('vi-VN') + ' đ';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(v) { return (v / 1000).toLocaleString() + 'k'; }
+                    },
+                    grid: { color: '#F0F0F0' }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // 2. Biểu đồ 14 ngày
+    const daily14Labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(dailyStats.Select(x => x.DateLabel)));
+    const daily14Revenues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(dailyStats.Select(x => x.Revenue)));
+
+    const ctx14 = document.getElementById('daily14Chart').getContext('2d');
+    new Chart(ctx14, {
+        type: 'line',
+        data: {
+            labels: daily14Labels,
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: daily14Revenues,
+                borderColor: '#E89A3C',
+                backgroundColor: 'rgba(232, 154, 60, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: '#E89A3C',
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(c) {
+                            return ' ' + c.parsed.y.toLocaleString('vi-VN') + ' đ';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(v) { return (v / 1000).toLocaleString() + 'k'; }
+                    },
+                    grid: { color: '#F0F0F0' }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+}

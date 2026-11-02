@@ -1,0 +1,176 @@
+@model List<Models.Promotion>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản Lý Mã Giảm Giá";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: var(--brand-dark);">
+            <i class="bi bi-ticket-perforated-fill text-danger me-2"></i>Quản Lý Mã Giảm Giá & Khuyến Mãi
+        </h3>
+        <p class="text-muted mb-0">Tạo mã voucher (WELCOME10, COFFEE15K,...), điều kiện áp dụng và vô hiệu hóa khi cần.</p>
+    </div>
+
+    <a href="/Admin/Promotions/Create" class="btn btn-brand">
+        <i class="bi bi-plus-circle me-1"></i> Tạo Mã Giảm Giá Mới
+    </a>
+</div>
+
+<!-- Promo Cards Preview (EZ Coffee Style) -->
+<div class="row g-3 mb-4">
+    @foreach (var p in Model.Take(3))
+    {
+        <div class="col-md-4">
+            <div class="p-3 bg-white rounded-3 border d-flex align-items-center justify-content-between" style="border-left: 5px solid var(--brand-primary) !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle p-2 text-danger bg-danger-subtle fs-4">
+                        <i class="bi bi-ticket-detailed"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark fs-6 font-monospace">@p.Code</div>
+                        <div class="text-muted small">
+                            @(p.DiscountType == "PERCENT" ? $"Giảm {p.DiscountValue:0.#}%" : $"Giảm {p.DiscountValue:N0}đ")
+                            (Đơn từ @p.MinOrderAmount.ToString("N0")đ)
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    @if (p.IsActive && p.EndAt >= DateTime.UtcNow)
+                    {
+                        <span class="badge bg-success-subtle text-success">Khả dụng</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger-subtle text-danger">Đã khóa</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Promotions Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="admin-card-title">
+            <i class="bi bi-tags text-danger"></i> Danh Sách Mã Khuyến Mãi (@Model.Count mã)
+        </h5>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã Code</th>
+                        <th>Loại Giảm Giá</th>
+                        <th>Mức Giảm</th>
+                        <th>Đơn Tối Thiểu</th>
+                        <th>Giảm Tối Đa</th>
+                        <th>Thời Hạn Áp Dụng</th>
+                        <th class="text-center">Lượt Đã Dùng</th>
+                        <th>Trạng Thái</th>
+                        <th class="text-end" style="width: 200px;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var p in Model)
+                        {
+                            bool isExpired = p.EndAt < DateTime.UtcNow;
+                            <tr>
+                                <td>
+                                    <span class="fw-bold text-danger font-monospace fs-6">@p.Code</span>
+                                </td>
+                                <td>
+                                    @if (p.DiscountType == "PERCENT")
+                                    {
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle">
+                                            <i class="bi bi-percent"></i> Phần trăm
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                            <i class="bi bi-cash"></i> Tiền cố định
+                                        </span>
+                                    }
+                                </td>
+                                <td class="fw-bold text-dark">
+                                    @(p.DiscountType == "PERCENT" ? $"{p.DiscountValue:0.#}%" : $"{p.DiscountValue:N0} đ")
+                                </td>
+                                <td class="text-muted">
+                                    @p.MinOrderAmount.ToString("N0") đ
+                                </td>
+                                <td class="text-muted">
+                                    @(p.MaxDiscount.HasValue ? p.MaxDiscount.Value.ToString("N0") + " đ" : "Không giới hạn")
+                                </td>
+                                <td class="small">
+                                    <div>Từ: <strong>@p.StartAt.ToString("dd/MM/yyyy")</strong></div>
+                                    <div>Đến: <strong>@p.EndAt.ToString("dd/MM/yyyy")</strong></div>
+                                    @if (isExpired)
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary">Hết hạn</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border">
+                                        @p.UsedCount / @(p.UsageLimit.HasValue ? p.UsageLimit.Value.ToString() : "∞")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (p.IsActive && !isExpired)
+                                    {
+                                        <span class="badge-status badge-active">
+                                            <i class="bi bi-check-circle-fill"></i> Hiệu lực
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-inactive">
+                                            <i class="bi bi-x-circle-fill"></i> Vô hiệu
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a href="/Admin/Promotions/Edit/@p.PromotionId" class="btn btn-sm btn-outline-secondary" title="Sửa">
+                                            <i class="bi bi-pencil-fill"></i> Sửa
+                                        </a>
+
+                                        <!-- Vô hiệu hóa / Kích hoạt nhanh -->
+                                        <form method="post" action="/Admin/Promotions/Toggle/@p.PromotionId" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm @(p.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                                    title="@(p.IsActive ? "Vô hiệu hóa mã này" : "Kích hoạt lại")">
+                                                <i class="bi @(p.IsActive ? "bi-slash-circle" : "bi-check-circle")"></i>
+                                            </button>
+                                        </form>
+
+                                        <form method="post" action="/Admin/Promotions/Delete/@p.PromotionId" class="d-inline"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa mã giảm giá này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                <i class="bi bi-ticket fs-2"></i>
+                                <p class="mt-2 mb-0">Chưa có mã giảm giá nào được tạo.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

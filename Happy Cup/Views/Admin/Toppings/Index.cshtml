@@ -1,0 +1,238 @@
+@model List<Models.Topping>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản Lý Topping & Kho Hàng";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: var(--brand-dark);">
+            <i class="bi bi-egg-fried text-danger me-2"></i>Quản Lý Topping & Tồn Kho
+        </h3>
+        <p class="text-muted mb-0">Quản lý các loại topping thêm (Trân châu đen, Thạch cà phê, Kem cheese, Pudding,...) và trạng thái còn/hết hàng.</p>
+    </div>
+
+    <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#createToppingModal">
+        <i class="bi bi-plus-circle me-1"></i> Thêm Topping Mới
+    </button>
+</div>
+
+<!-- KPI Topping Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">Tổng Loại Topping</div>
+                    <div class="stat-value mt-1">@Model.Count</div>
+                </div>
+                <div class="stat-icon" style="background:#FDF3F3; color:var(--brand-primary);">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">Đang Còn Hàng</div>
+                    <div class="stat-value text-success mt-1">@Model.Count(t => t.IsAvailable)</div>
+                </div>
+                <div class="stat-icon" style="background:#ECFDF5; color:#059669;">
+                    <i class="bi bi-check2-all"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">Tạm Hết Hàng</div>
+                    <div class="stat-value text-danger mt-1">@Model.Count(t => !t.IsAvailable)</div>
+                </div>
+                <div class="stat-icon" style="background:#FEF2F2; color:#DC2626;">
+                    <i class="bi bi-slash-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toppings Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="admin-card-title">
+            <i class="bi bi-list-check text-danger"></i> Danh Sách Topping
+        </h5>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Tên Topping</th>
+                        <th class="text-end">Đơn Giá Thêm</th>
+                        <th>Trạng Thái Kho</th>
+                        <th class="text-end" style="width: 260px;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var t in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-muted">#@t.ToppingId</td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-6">@t.ToppingName</div>
+                                    <div class="small text-muted">Áp dụng cho @t.Products.Count món</div>
+                                </td>
+                                <td class="text-end fw-bold text-danger fs-6">
+                                    +@t.Price.ToString("N0") đ
+                                </td>
+                                <td>
+                                    @if (t.IsAvailable)
+                                    {
+                                        <span class="badge-status badge-active">
+                                            <i class="bi bi-check-circle-fill"></i> Còn hàng
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-inactive">
+                                            <i class="bi bi-x-circle-fill"></i> Hết hàng
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <!-- Quick Toggle In-Stock / Out-of-Stock -->
+                                        <form method="post" action="/Admin/Toppings/Toggle/@t.ToppingId" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm @(t.IsAvailable ? "btn-outline-warning" : "btn-outline-success")"
+                                                    title="@(t.IsAvailable ? "Đánh dấu hết hàng" : "Đánh dấu còn hàng")">
+                                                <i class="bi @(t.IsAvailable ? "bi-slash-circle" : "bi-check-circle") me-1"></i>
+                                                @(t.IsAvailable ? "Báo hết hàng" : "Báo còn hàng")
+                                            </button>
+                                        </form>
+
+                                        <!-- Edit Modal Button -->
+                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                onclick="openEditToppingModal(@t.ToppingId, '@Html.Raw(t.ToppingName.Replace("'", "\\'"))', @t.Price, @t.IsAvailable.ToString().ToLower())"
+                                                title="Sửa">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </button>
+
+                                        <!-- Delete -->
+                                        <form method="post" action="/Admin/Toppings/Delete/@t.ToppingId" class="d-inline"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa topping này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2"></i>
+                                <p class="mt-2 mb-0">Chưa có topping nào được tạo.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm Topping -->
+<div class="modal fade" id="createToppingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" action="/Admin/Toppings/Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-header" style="background-color: var(--brand-primary); color: white;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-egg-fried me-1"></i> Thêm Topping Mới
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên Topping <span class="text-danger">*</span></label>
+                        <input type="text" name="toppingName" class="form-control" placeholder="VD: Trân châu trắng, Thạch đào..." required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Đơn Giá Thêm (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="price" class="form-control" placeholder="VD: 8000" step="1000" min="0" required />
+                    </div>
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" name="isAvailable" value="true" id="createTopAvailable" checked />
+                        <label class="form-check-label fw-semibold" for="createTopAvailable">Còn hàng trong kho (sẵn sàng phục vụ)</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-brand">Tạo Topping</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa Topping -->
+<div class="modal fade" id="editToppingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" action="/Admin/Toppings/Edit">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editToppingId" />
+                <div class="modal-header" style="background-color: var(--brand-primary); color: white;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-pencil-square me-1"></i> Cập Nhật Topping
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên Topping <span class="text-danger">*</span></label>
+                        <input type="text" name="toppingName" id="editToppingName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Đơn Giá Thêm (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="price" id="editToppingPrice" class="form-control" step="1000" min="0" required />
+                    </div>
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" name="isAvailable" value="true" id="editTopAvailable" />
+                        <label class="form-check-label fw-semibold" for="editTopAvailable">Còn hàng</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-brand">Lưu Thay Đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openEditToppingModal(id, name, price, isAvailable) {
+        document.getElementById('editToppingId').value = id;
+        document.getElementById('editToppingName').value = name;
+        document.getElementById('editToppingPrice').value = price;
+        document.getElementById('editTopAvailable').checked = isAvailable;
+        new bootstrap.Modal(document.getElementById('editToppingModal')).show();
+    }
+</script>
+}
