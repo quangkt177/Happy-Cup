@@ -24,7 +24,8 @@ namespace Happy_Cup
             // Repository & Service
             builder.Services.AddScoped<IAdminRepository, AdminRepository>();
             builder.Services.AddScoped<IAdminService, AdminService>();
-
+            builder.Services.AddScoped<IStaffRepository, StaffRepository>();
+            builder.Services.AddScoped<IStaffService, StaffService>();
             // Authentication Cookie
             builder.Services
                 .AddAuthentication(
