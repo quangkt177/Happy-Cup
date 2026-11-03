@@ -1,0 +1,36 @@
+@model Happy_Cup.Models.CatalogFilterViewModel
+
+<form asp-action="Index" asp-fragment="products-section" method="get" class="bg-white border rounded-3 p-3 mb-4" role="search" aria-label="Tìm kiếm và lọc cà phê">
+    @if (Model.CategoryId.HasValue)
+    {
+        <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+    }
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-4">
+            <label for="catalog-search" class="form-label small fw-semibold">Tìm trong @(Model.CategoryName ?? "tất cả cà phê")</label>
+            <input id="catalog-search" name="search" type="search" class="form-control" value="@Model.Search" placeholder="Nhập tên cà phê..." />
+        </div>
+        <div class="col-6 col-lg-3">
+            <label for="catalog-price" class="form-label small fw-semibold">Khoảng giá theo size</label>
+            <select id="catalog-price" name="priceRange" class="form-select">
+                <option value="">Tất cả mức giá</option>
+                <option value="under30" selected="@(Model.PriceRange == "under30")">Dưới 30.000đ</option>
+                <option value="30to40" selected="@(Model.PriceRange == "30to40")">30.000đ – dưới 40.000đ</option>
+                <option value="from40" selected="@(Model.PriceRange == "from40")">Từ 40.000đ</option>
+            </select>
+        </div>
+        <div class="col-6 col-lg-3">
+            <label for="catalog-sort" class="form-label small fw-semibold">Sắp xếp</label>
+            <select id="catalog-sort" name="sort" class="form-select">
+                <option value="">Mặc định</option>
+                <option value="price_asc" selected="@(Model.Sort == "price_asc")">Giá tăng dần</option>
+                <option value="price_desc" selected="@(Model.Sort == "price_desc")">Giá giảm dần</option>
+                <option value="name_asc" selected="@(Model.Sort == "name_asc")">Tên A – Z</option>
+            </select>
+        </div>
+        <div class="col-12 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-danger flex-grow-1">Áp dụng</button>
+            <a asp-action="Index" asp-route-categoryId="@Model.CategoryId" asp-fragment="products-section" class="btn btn-outline-secondary" aria-label="Xóa tìm kiếm và bộ lọc" title="Xóa bộ lọc"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </div>
+</form>

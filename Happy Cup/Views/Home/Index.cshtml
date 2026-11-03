@@ -1,6 +1,6 @@
 @model Happy_Cup.Models.HomeIndexViewModel
 @{
-    ViewData["Title"] = "Trang Chủ - Cà Phê & Thức Uống";
+    ViewData["Title"] = "Trang Chủ - Cà Phê";
 }
 
 <div class="py-4">
@@ -49,17 +49,17 @@
                             <div class="carousel-item" data-bs-interval="5000">
                                 <div class="hero-banner">
                                     <div class="hero-content">
-                                        <span class="hero-subtitle">Thanh Mát Tươi Mới</span>
-                                        <h2 class="hero-title">TRÀ SEN VÀNG & TRÁI CÂY</h2>
+                                        <span class="hero-subtitle">Hương Vị Cà Phê Máy</span>
+                                        <h2 class="hero-title">ESPRESSO ĐẬM ĐÀ TINH TẾ</h2>
                                         <p class="hero-desc">
-                                            Hương sen thơm ngát kết hợp hạt sen bùi bùi, thạch củ năng giòn tan thanh nhiệt sảng khoái suốt ngày dài.
+                                            Khám phá Espresso, Americano và Latte với hương cà phê thơm nồng, được pha mới cho từng ly.
                                         </p>
                                         <a href="#products-section" class="btn hero-btn">
-                                            <i class="bi bi-flower1 me-1"></i> Khám Phá Thức Uống
+                                            <i class="bi bi-cup-hot me-1"></i> Khám Phá Cà Phê
                                         </a>
                                     </div>
                                     <div class="hero-illustration">
-                                        <i class="bi bi-flower1"></i>
+                                        <i class="bi bi-cup-hot"></i>
                                     </div>
                                 </div>
                             </div>
@@ -69,16 +69,16 @@
                                 <div class="hero-banner">
                                     <div class="hero-content">
                                         <span class="hero-subtitle">Ưu Đãi Đặc Biệt</span>
-                                        <h2 class="hero-title">FREEZE ĐÁ XAY SẢNG KHOÁI</h2>
+                                        <h2 class="hero-title">CÀ PHÊ NGON CHO NGÀY MỚI</h2>
                                         <p class="hero-desc">
-                                            Lớp kem whipping béo ngậy phủ trên nền đá xay đậm vị socola và trà xanh matcha tươi mát.
+                                            Chọn ly cà phê yêu thích và khám phá những ưu đãi đang có tại EZ COFFEE.
                                         </p>
                                         <a href="#vouchers" class="btn hero-btn">
                                             <i class="bi bi-ticket-perforated me-1"></i> Lấy Mã Giảm Giá
                                         </a>
                                     </div>
                                     <div class="hero-illustration">
-                                        <i class="bi bi-snow"></i>
+                                        <i class="bi bi-cup-hot-fill"></i>
                                     </div>
                                 </div>
                             </div>
@@ -180,22 +180,6 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
-                        <div class="voucher-card">
-                            <div class="voucher-icon">
-                                <i class="bi bi-gift-fill"></i>
-                            </div>
-                            <div class="voucher-info">
-                                <div class="voucher-code">TEATIME</div>
-                                <div class="voucher-desc">Tặng bánh khi mua 2 ly trà lớn</div>
-                            </div>
-                            <div class="voucher-action">
-                                <button type="button" class="voucher-btn" onclick="copyVoucherCode('TEATIME')">
-                                    Lưu mã
-                                </button>
-                            </div>
-                        </div>
-                    </div>
                 }
             </div>
         </section>
@@ -204,6 +188,13 @@
              SECTION 3: PRODUCT GRID (Highlands Style)
              ================================================================== -->
         <section id="products-section" class="my-4">
+            <partial name="_CatalogFilter" model="@(new Happy_Cup.Models.CatalogFilterViewModel {
+                CategoryId = Model.SelectedCategoryId,
+                CategoryName = Model.SelectedCategoryName,
+                Search = Model.SearchKeyword,
+                Sort = Model.Sort,
+                PriceRange = Model.PriceRange
+            })" />
             <div class="section-header">
                 <h2 class="section-title">
                     <i class="bi bi-fire text-danger"></i>

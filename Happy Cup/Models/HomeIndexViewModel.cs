@@ -10,6 +10,8 @@ namespace Happy_Cup.Models
         public int? SelectedCategoryId { get; set; }
         public string? SelectedCategoryName { get; set; }
         public string? SearchKeyword { get; set; }
+        public string? Sort { get; set; }
+        public string? PriceRange { get; set; }
         public int TotalProductsCount { get; set; }
     }
 }

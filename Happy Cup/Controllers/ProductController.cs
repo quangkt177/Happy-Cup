@@ -16,16 +16,17 @@ namespace Happy_Cup.Controllers
         }
 
         // GET: /Product hoặc /Product/Index
-        public async Task<IActionResult> Index(int? categoryId, string? search, string? sort)
+        public async Task<IActionResult> Index(int? categoryId, string? search, string? sort, string? priceRange)
         {
             ViewBag.Categories = await _productService.GetCategoriesAsync();
             ViewBag.SelectedCategoryId = categoryId;
             ViewBag.SearchKeyword = search;
             ViewBag.CurrentSort = sort;
+            ViewBag.PriceRange = priceRange;
 
-            var products = await _productService.GetProductsAsync(categoryId, search, sort);
+            var products = await _productService.GetProductsAsync(categoryId, search, sort, priceRange);
             ViewBag.AllProductCount = categoryId.HasValue && categoryId.Value > 0
-                ? await _productService.GetProductCountAsync(search)
+                ? await _productService.GetProductCountAsync(search, priceRange)
                 : products.Count;
             return View(products);
         }

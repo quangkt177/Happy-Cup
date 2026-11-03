@@ -15,7 +15,11 @@
     <ul class="category-list">
         <li class="category-item">
             <a class="category-link @(!selectedCat.HasValue ? "active" : "")" 
-               asp-controller="Home" asp-action="Index">
+               asp-controller="Home" asp-action="Index"
+               asp-route-search="@(Context.Request.Query["search"])"
+               asp-route-sort="@(Context.Request.Query["sort"])"
+               asp-route-priceRange="@(Context.Request.Query["priceRange"])"
+               asp-fragment="products-section">
                 <span class="link-left">
                     <i class="bi bi-stars cat-icon"></i>
                     <span>Tất cả sản phẩm</span>
@@ -31,23 +35,7 @@
                 var iconClass = "bi bi-cup-hot";
                 var catNameLower = cat.CategoryName.ToLower();
 
-                if (catNameLower.Contains("trà sữa") || catNameLower.Contains("milk tea"))
-                {
-                    iconClass = "bi bi-cup-straw";
-                }
-                else if (catNameLower.Contains("trà"))
-                {
-                    iconClass = "bi bi-flower1";
-                }
-                else if (catNameLower.Contains("đá xay") || catNameLower.Contains("freeze"))
-                {
-                    iconClass = "bi bi-snow";
-                }
-                else if (catNameLower.Contains("bánh"))
-                {
-                    iconClass = "bi bi-egg-fried";
-                }
-                else if (catNameLower.Contains("máy") || catNameLower.Contains("espresso"))
+                if (catNameLower.Contains("máy") || catNameLower.Contains("espresso"))
                 {
                     iconClass = "bi bi-gear-wide-connected";
                 }
@@ -56,7 +44,11 @@
                     <a class="category-link @(selectedCat == cat.CategoryId ? "active" : "")" 
                        asp-controller="Home" 
                        asp-action="Index" 
-                       asp-route-categoryId="@cat.CategoryId">
+                       asp-route-categoryId="@cat.CategoryId"
+                       asp-route-search="@(Context.Request.Query["search"])"
+                       asp-route-sort="@(Context.Request.Query["sort"])"
+                       asp-route-priceRange="@(Context.Request.Query["priceRange"])"
+                       asp-fragment="products-section">
                         <span class="link-left">
                             <i class="@iconClass cat-icon"></i>
                             <span>@cat.CategoryName</span>

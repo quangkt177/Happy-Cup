@@ -14,11 +14,14 @@
 
             <!-- Search Bar -->
             <div class="header-search">
-                <form class="search-form" asp-controller="Home" asp-action="Index" method="get">
+                <form class="search-form" asp-controller="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Product" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "Product" : "Home")" asp-action="Index" asp-fragment="products-section" method="get">
+                    <input type="hidden" name="categoryId" value="@(Context.Request.Query["categoryId"])" />
+                    <input type="hidden" name="sort" value="@(Context.Request.Query["sort"])" />
+                    <input type="hidden" name="priceRange" value="@(Context.Request.Query["priceRange"])" />
                     <input type="text" 
                            name="search" 
                            class="search-input" 
-                           placeholder="Tìm kiếm cà phê, trà, bánh ngọt yêu thích..." 
+                           placeholder="Tìm kiếm cà phê yêu thích..."
                            value="@(Context.Request.Query["search"])" />
                     <button type="submit" class="search-btn" title="Tìm kiếm">
                         <i class="bi bi-search"></i>

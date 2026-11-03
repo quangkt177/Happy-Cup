@@ -21,7 +21,7 @@ namespace Services
         public async Task<List<Category>> GetCategoriesAsync()
         {
             return await _context.Categories
-                .Where(c => c.IsActive)
+                .Where(CoffeeCatalog.Categories)
                 .OrderBy(c => c.CategoryId)
                 .ToListAsync();
         }
@@ -31,15 +31,15 @@ namespace Services
             return await _context.Products
                 .Include(p => p.Category)
                 .Include(p => p.ProductVariants)
-                .Where(p => p.IsAvailable)
+                .Where(CoffeeCatalog.Products)
                 .OrderByDescending(p => p.ProductId)
                 .Take(count)
                 .ToListAsync();
         }
 
-        private IQueryable<Product> AvailableProducts(string? search)
+        private IQueryable<Product> AvailableProducts(string? search, string? priceRange)
         {
-            var query = _context.Products.Where(p => p.IsAvailable);
+            var query = _context.Products.Where(CoffeeCatalog.Products);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -48,17 +48,25 @@ namespace Services
                                         (p.Description != null && p.Description.ToLower().Contains(keyword)));
             }
 
+            query = priceRange switch
+            {
+                "under30" => query.Where(p => p.ProductVariants.Any(v => v.IsAvailable && v.Price < 30000)),
+                "30to40" => query.Where(p => p.ProductVariants.Any(v => v.IsAvailable && v.Price >= 30000 && v.Price < 40000)),
+                "from40" => query.Where(p => p.ProductVariants.Any(v => v.IsAvailable && v.Price >= 40000)),
+                _ => query
+            };
+
             return query;
         }
 
-        public Task<int> GetProductCountAsync(string? search = null)
+        public Task<int> GetProductCountAsync(string? search = null, string? priceRange = null)
         {
-            return AvailableProducts(search).CountAsync();
+            return AvailableProducts(search, priceRange).CountAsync();
         }
 
-        public async Task<List<Product>> GetProductsAsync(int? categoryId = null, string? search = null, string? sort = null)
+        public async Task<List<Product>> GetProductsAsync(int? categoryId = null, string? search = null, string? sort = null, string? priceRange = null)
         {
-            var query = AvailableProducts(search)
+            var query = AvailableProducts(search, priceRange)
                 .Include(p => p.Category)
                 .Include(p => p.ProductVariants)
                 .AsQueryable();
@@ -93,7 +101,8 @@ namespace Services
                 .Include(p => p.Category)
                 .Include(p => p.ProductVariants.Where(v => v.IsAvailable))
                 .Include(p => p.Toppings.Where(t => t.IsAvailable))
-                .FirstOrDefaultAsync(p => p.ProductId == id && p.IsAvailable);
+                .Where(CoffeeCatalog.Products)
+                .FirstOrDefaultAsync(p => p.ProductId == id);
 
             if (product == null)
             {
@@ -113,7 +122,8 @@ namespace Services
             var relatedProducts = await _context.Products
                 .Include(p => p.Category)
                 .Include(p => p.ProductVariants)
-                .Where(p => p.IsAvailable && p.ProductId != id && p.CategoryId == product.CategoryId)
+                .Where(CoffeeCatalog.Products)
+                .Where(p => p.ProductId != id && p.CategoryId == product.CategoryId)
                 .Take(4)
                 .ToListAsync();
 

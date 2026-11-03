@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Models;
 using Repositories;
+using Services;
 
 namespace Happy_Cup.Controllers
 {
@@ -11,38 +12,35 @@ namespace Happy_Cup.Controllers
     {
         private readonly ILogger<HomeController> _logger;
         private readonly CoffeeGoDbContext _context;
+        private readonly IProductService _productService;
 
-        public HomeController(ILogger<HomeController> logger, CoffeeGoDbContext context)
+        public HomeController(ILogger<HomeController> logger, CoffeeGoDbContext context, IProductService productService)
         {
             _logger = logger;
             _context = context;
+            _productService = productService;
         }
 
-        public async Task<IActionResult> Index(int? categoryId, string? search)
+        public async Task<IActionResult> Index(int? categoryId, string? search, string? sort, string? priceRange)
         {
             var viewModel = new HomeIndexViewModel
             {
                 SelectedCategoryId = categoryId,
-                SearchKeyword = search
+                SearchKeyword = search,
+                Sort = sort,
+                PriceRange = priceRange
             };
 
             try
             {
                 // 1. Load danh mục hoạt động
                 viewModel.Categories = await _context.Categories
-                    .Where(c => c.IsActive)
+                    .Where(CoffeeCatalog.Categories)
                     .OrderBy(c => c.CategoryId)
                     .ToListAsync();
 
-                // 2. Query sản phẩm kèm category và biến thể giá
-                var query = _context.Products
-                    .Include(p => p.Category)
-                    .Include(p => p.ProductVariants)
-                    .Where(p => p.IsAvailable);
-
                 if (categoryId.HasValue && categoryId.Value > 0)
                 {
-                    query = query.Where(p => p.CategoryId == categoryId.Value);
                     var matchedCategory = viewModel.Categories.FirstOrDefault(c => c.CategoryId == categoryId.Value);
                     if (matchedCategory != null)
                     {
@@ -50,14 +48,7 @@ namespace Happy_Cup.Controllers
                     }
                 }
 
-                if (!string.IsNullOrWhiteSpace(search))
-                {
-                    var keyword = search.Trim().ToLower();
-                    query = query.Where(p => p.ProductName.ToLower().Contains(keyword) || 
-                                            (p.Description != null && p.Description.ToLower().Contains(keyword)));
-                }
-
-                viewModel.Products = await query.ToListAsync();
+                viewModel.Products = await _productService.GetProductsAsync(categoryId, search, sort, priceRange);
                 viewModel.TotalProductsCount = viewModel.Products.Count;
 
                 // 3. Khuyến mãi / Vouchers

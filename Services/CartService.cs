@@ -152,6 +152,8 @@ namespace Services
             var cart = await GetOrCreateCartAsync(userId, guestToken);
 
             var variant = await _context.ProductVariants
+                .Where(v => _context.Products.Where(CoffeeCatalog.Products)
+                    .Any(p => p.ProductId == v.ProductId))
                 .FirstOrDefaultAsync(v => v.VariantId == dto.VariantId && v.IsAvailable);
 
             if (variant == null)

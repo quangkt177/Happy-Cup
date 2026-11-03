@@ -5,38 +5,20 @@
     int? selectedCatId = ViewBag.SelectedCategoryId;
     string? searchKeyword = ViewBag.SearchKeyword;
     string? currentSort = ViewBag.CurrentSort;
+    string? priceRange = ViewBag.PriceRange;
 }
 
 <div class="py-4">
-    <div class="ez-container">
+    <div class="ez-container" id="products-section">
         <!-- Breadcrumb & Header -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
             <div>
                 <h1 class="h3 fw-bold text-dark mb-1">
-                    <i class="bi bi-cup-hot-fill text-danger me-2"></i>Thực Đơn Đồ Uống & Bánh
+                    <i class="bi bi-cup-hot-fill text-danger me-2"></i>Thực Đơn Cà Phê
                 </h1>
-                <p class="text-muted mb-0 small">Thưởng thức trọn vẹn hương vị cà phê và trà đậm đà truyền thống</p>
+                <p class="text-muted mb-0 small">Thưởng thức trọn vẹn hương vị cà phê Việt Nam và cà phê máy</p>
             </div>
 
-            <!-- Sort dropdown -->
-            <form method="get" class="d-flex align-items-center gap-2 mt-3 mt-md-0">
-                @if (selectedCatId.HasValue)
-                {
-                    <input type="hidden" name="categoryId" value="@selectedCatId.Value" />
-                }
-                @if (!string.IsNullOrEmpty(searchKeyword))
-                {
-                    <input type="hidden" name="search" value="@searchKeyword" />
-                }
-
-                <label class="small text-muted text-nowrap fw-semibold">Sắp xếp:</label>
-                <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
-                    <option value="" selected="@(string.IsNullOrEmpty(currentSort))">Mặc định</option>
-                    <option value="price_asc" selected="@(currentSort == "price_asc")">Giá tăng dần</option>
-                    <option value="price_desc" selected="@(currentSort == "price_desc")">Giá giảm dần</option>
-                    <option value="name_asc" selected="@(currentSort == "name_asc")">Tên A - Z</option>
-                </select>
-            </form>
         </div>
 
         <!-- Filter Categories Tabs -->
@@ -44,6 +26,7 @@
             <a asp-action="Index" 
                asp-route-search="@searchKeyword" 
                asp-route-sort="@currentSort" 
+               asp-route-priceRange="@priceRange"
                class="btn btn-sm @(!selectedCatId.HasValue ? "btn-danger fw-bold" : "btn-outline-secondary") rounded-pill px-3 py-2">
                 Tất cả (@ViewBag.AllProductCount)
             </a>
@@ -54,11 +37,21 @@
                    asp-route-categoryId="@cat.CategoryId" 
                    asp-route-search="@searchKeyword" 
                    asp-route-sort="@currentSort" 
+                   asp-route-priceRange="@priceRange"
                    class="btn btn-sm @(isActive ? "btn-danger fw-bold" : "btn-outline-secondary") rounded-pill px-3 py-2">
                     @cat.CategoryName
                 </a>
             }
         </div>
+
+        <partial name="_CatalogFilter" model="@(new Happy_Cup.Models.CatalogFilterViewModel {
+            CategoryId = selectedCatId,
+            CategoryName = categories.FirstOrDefault(c => c.CategoryId == selectedCatId)?.CategoryName,
+            Search = searchKeyword,
+            Sort = currentSort,
+            PriceRange = priceRange
+        })" />
+        <p class="text-muted small" role="status">Tìm thấy @Model.Count sản phẩm</p>
 
         <!-- Products Grid -->
         @if (Model != null && Model.Any())
