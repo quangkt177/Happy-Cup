@@ -1,0 +1,85 @@
+﻿
+@model IEnumerable<Models.OrderStatusHistory>
+
+@{
+    ViewData["Title"] = "Lịch sử trạng thái";
+
+    var order = ViewBag.Order as Models.Order;
+
+    var histories = Model?.OrderByDescending(h => h.ChangedAt)
+        .ToList() ?? new List<Models.OrderStatusHistory>();
+}
+
+<div class="container py-4" style="max-width:950px">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Lịch sử trạng thái đơn hàng</h2>
+
+            @if (order != null)
+            {
+                <p class="text-muted">
+                    Mã đơn: <strong>@order.OrderCode</strong>
+                </p>
+            }
+        </div>
+
+        <a asp-controller="Staff"
+           asp-action="Details"
+           asp-route-id="@order?.OrderId"
+           class="btn btn-outline-secondary">
+            Quay lại chi tiết
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-4">
+                Các lần thay đổi trạng thái
+            </h5>
+
+            @if (!histories.Any())
+            {
+                <div class="alert alert-info">
+                    Đơn hàng chưa có lịch sử trạng thái.
+                </div>
+            }
+            else
+            {
+                @foreach (var history in histories)
+                {
+                    <div class="border-start border-primary border-3
+                                ps-4 pb-4 mb-3">
+
+                        <div class="fw-bold text-primary mb-2">
+                            @(history.OldStatus ?? "Khởi tạo")
+                            →
+                            @history.NewStatus
+                        </div>
+
+                        <div class="text-muted small mb-2">
+                            Thời gian:
+                            @history.ChangedAt.ToString("dd/MM/yyyy HH:mm:ss")
+                        </div>
+
+                        <div class="small mb-2">
+                            Người thực hiện:
+                            <strong>
+                                @(history.ChangedByUser?.FullName
+                                  ?? "Hệ thống")
+                            </strong>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(history.Note))
+                        {
+                            <div class="bg-light rounded p-3">
+                                @history.Note
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
