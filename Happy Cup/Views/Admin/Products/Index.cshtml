@@ -1,0 +1,188 @@
+@model List<Models.Product>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản Lý Sản Phẩm & Size";
+    var categories = ViewBag.Categories as List<Models.Category> ?? new();
+    int? selectedCat = ViewBag.SelectedCategoryId;
+    string? keyword = ViewBag.Keyword;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: var(--brand-dark);">
+            <i class="bi bi-cup-straw text-danger me-2"></i>Quản Lý Thực Đơn & Giá Theo Size
+        </h3>
+        <p class="text-muted mb-0">Thiết lập món, định giá size (S, M, L) và liên kết topping cho từng sản phẩm.</p>
+    </div>
+
+    <a href="/Admin/Products/Create" class="btn btn-brand">
+        <i class="bi bi-plus-circle me-1"></i> Thêm Sản Phẩm Mới
+    </a>
+</div>
+
+<!-- Filter Bar -->
+<div class="admin-card mb-4">
+    <div class="admin-card-body py-3">
+        <form method="get" action="/Admin/Products" class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Tìm theo tên món hoặc mô tả..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="categoryId" class="form-select">
+                    <option value="">-- Tất cả danh mục --</option>
+                    @foreach (var c in categories)
+                    {
+                        if (selectedCat.HasValue && selectedCat.Value == c.CategoryId)
+                        {
+                            <option value="@c.CategoryId" selected>@c.CategoryName</option>
+                        }
+                        else
+                        {
+                            <option value="@c.CategoryId">@c.CategoryName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-brand">
+                    <i class="bi bi-filter me-1"></i> Lọc dữ liệu
+                </button>
+                @if (selectedCat.HasValue || !string.IsNullOrWhiteSpace(keyword))
+                {
+                    <a href="/Admin/Products" class="btn btn-outline-secondary">Đặt lại</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="admin-card-title">
+            <i class="bi bi-grid-fill text-danger"></i> Danh Sách Món (@Model.Count món)
+        </h5>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">Ảnh</th>
+                        <th>Tên Món</th>
+                        <th>Danh Mục</th>
+                        <th>Giá Theo Size (S / M / L)</th>
+                        <th class="text-center">Topping Áp Dụng</th>
+                        <th>Trạng Thái</th>
+                        <th class="text-end" style="width: 180px;">Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(p.ImageUrl))
+                                    {
+                                        <img src="@p.ImageUrl" alt="@p.ProductName" style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid #ECECEC;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="width: 48px; height: 48px; border: 1px solid #ECECEC;">
+                                            <i class="bi bi-cup-hot fs-5"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-6">@p.ProductName</div>
+                                    @if (!string.IsNullOrWhiteSpace(p.Description))
+                                    {
+                                        <div class="text-muted small text-truncate" style="max-width: 280px;">@p.Description</div>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        @(p.Category?.CategoryName ?? "Chưa phân loại")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @if (p.ProductVariants.Any())
+                                        {
+                                            @foreach (var v in p.ProductVariants.OrderBy(x => x.SizeCode))
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                                    <strong>@v.SizeCode:</strong> @v.Price.ToString("N0") đ
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">Chưa có giá</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-secondary-subtle text-secondary px-2 py-1">
+                                        @p.Toppings.Count topping
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (p.IsAvailable)
+                                    {
+                                        <span class="badge-status badge-active">
+                                            <i class="bi bi-check-circle-fill"></i> Đang bán
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-inactive">
+                                            <i class="bi bi-x-circle-fill"></i> Ngưng bán
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a href="/Admin/Products/Edit/@p.ProductId" class="btn btn-sm btn-outline-secondary" title="Sửa">
+                                            <i class="bi bi-pencil-fill"></i> Sửa
+                                        </a>
+
+                                        <form method="post" action="/Admin/Products/Toggle/@p.ProductId" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm @(p.IsAvailable ? "btn-outline-warning" : "btn-outline-success")"
+                                                    title="@(p.IsAvailable ? "Tạm ngưng bán" : "Bật bán lại")">
+                                                <i class="bi @(p.IsAvailable ? "bi-pause-fill" : "bi-play-fill")"></i>
+                                            </button>
+                                        </form>
+
+                                        <form method="post" action="/Admin/Products/Delete/@p.ProductId" class="d-inline"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa/ngưng món này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2"></i>
+                                <p class="mt-2 mb-0">Không tìm thấy sản phẩm nào phù hợp.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

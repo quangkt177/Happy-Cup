@@ -1,0 +1,301 @@
+﻿@model IEnumerable<Models.Order>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng - Staff";
+
+    var orders = Model?.ToList() ?? new List<Models.Order>();
+    var pendingCount = orders.Count(o => o.OrderStatus == "PENDING");
+    var preparingCount = orders.Count(o => o.OrderStatus == "PREPARING");
+    var readyCount = orders.Count(o =>
+        o.OrderStatus == "READY_FOR_PICKUP" ||
+        o.OrderStatus == "READY_FOR_DELIVERY");
+}
+
+<style>
+    .staff-page {
+        background: #f6f8fb;
+        min-height: 80vh;
+        padding: 30px 0;
+    }
+
+    .staff-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .staff-heading h2 {
+            font-weight: 800;
+            color: #263238;
+            margin-bottom: 5px;
+        }
+
+    .staff-card {
+        background: white;
+        padding: 22px;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        margin-bottom: 22px;
+    }
+
+    .stat-number {
+        font-size: 30px;
+        font-weight: 800;
+        color: #263238;
+    }
+
+    .stat-label {
+        color: #718096;
+        font-size: 14px;
+    }
+
+    .staff-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .staff-table th {
+            background: #f8fafc;
+            color: #64748b;
+            padding: 15px;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .staff-table td {
+            padding: 15px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+        }
+
+    .status-pill {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #edf2f7;
+        color: #475569;
+    }
+
+    .status-PENDING {
+        background: #fff4d6;
+        color: #a16207;
+    }
+
+    .status-CONFIRMED {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-PREPARING {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .status-READY_FOR_PICKUP,
+    .status-READY_FOR_DELIVERY {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-COMPLETED {
+        background: #d1fae5;
+        color: #047857;
+    }
+
+    .status-DELIVERY_FAILED {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .staff-search {
+        max-width: 320px;
+    }
+
+    .staff-empty {
+        text-align: center;
+        padding: 40px;
+        color: #94a3b8;
+    }
+</style>
+
+<div class="staff-page">
+    <div class="container">
+
+        <div class="staff-heading">
+            <div>
+                <h2>Quản lý đơn hàng</h2>
+                <p class="text-muted mb-0">
+                    Happy Cup - Staff Dashboard
+                </p>
+            </div>
+
+            <a asp-controller="Staff"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+                Làm mới
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="staff-card">
+                    <div class="stat-number">@orders.Count</div>
+                    <div class="stat-label">Tổng đơn hàng</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="staff-card">
+                    <div class="stat-number">@pendingCount</div>
+                    <div class="stat-label">Đơn chờ xác nhận</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="staff-card">
+                    <div class="stat-number">@preparingCount</div>
+                    <div class="stat-label">Đang pha chế</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="staff-card">
+                    <div class="stat-number">@readyCount</div>
+                    <div class="stat-label">Đã sẵn sàng</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="staff-card">
+
+            <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-3">
+                <h5 class="fw-bold mb-0">Danh sách đơn hàng</h5>
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <input id="orderSearch"
+                           class="form-control staff-search"
+                           placeholder="Tìm mã đơn hàng..." />
+
+                    <select id="statusFilter"
+                            class="form-select"
+                            style="width:190px">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="PENDING">Chờ xác nhận</option>
+                        <option value="CONFIRMED">Đã xác nhận</option>
+                        <option value="PREPARING">Đang pha chế</option>
+                        <option value="READY_FOR_PICKUP">Sẵn sàng lấy</option>
+                        <option value="READY_FOR_DELIVERY">Sẵn sàng giao</option>
+                        <option value="ASSIGNED">Đã phân công</option>
+                        <option value="DELIVERING">Đang giao</option>
+                        <option value="COMPLETED">Hoàn thành</option>
+                        <option value="DELIVERY_FAILED">Giao thất bại</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Loại đơn</th>
+                            <th>Ngày tạo</th>
+                            <th>Tổng tiền</th>
+                            <th>Thanh toán</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ordersTable">
+                        @foreach (var order in orders)
+                        {
+                            var statusText = order.OrderStatus switch
+                            {
+                                "PENDING" => "Chờ xác nhận",
+                                "CONFIRMED" => "Đã xác nhận",
+                                "PREPARING" => "Đang pha chế",
+                                "READY_FOR_PICKUP" => "Sẵn sàng lấy",
+                                "READY_FOR_DELIVERY" => "Sẵn sàng giao",
+                                "ASSIGNED" => "Đã phân công",
+                                "DELIVERING" => "Đang giao",
+                                "COMPLETED" => "Hoàn thành",
+                                "DELIVERY_FAILED" => "Giao thất bại",
+                                _ => order.OrderStatus
+                            };
+
+                            <tr data-status="@order.OrderStatus"
+                                data-code="@order.OrderCode">
+                                <td>
+                                    <strong>@order.OrderCode</strong>
+                                </td>
+                                <td>
+                                    @(order.OrderType == "PICKUP"
+                                        ? "Take Away"
+                                        : "Delivery")
+                                </td>
+                                <td>
+                                    @order.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+                                <td>
+                                    @($"{order.TotalAmount:N0}") đ
+                                </td>
+                                <td>@order.PaymentStatus</td>
+                                <td>
+                                    <span class="status-pill status-@order.OrderStatus">
+                                        @statusText
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-controller="Staff"
+                                       asp-action="Details"
+                                       asp-route-id="@order.OrderId"
+                                       class="btn btn-sm btn-primary">
+                                        Xem chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!orders.Any())
+            {
+                <div class="staff-empty">
+                    Chưa có đơn hàng nào trong hệ thống.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    const searchInput = document.getElementById("orderSearch");
+    const statusFilter = document.getElementById("statusFilter");
+
+    function filterOrders() {
+        const keyword = searchInput.value.toLowerCase().trim();
+        const status = statusFilter.value;
+
+        document.querySelectorAll("#ordersTable tr")
+            .forEach(row => {
+                const code = (row.dataset.code || "").toLowerCase();
+                const rowStatus = row.dataset.status || "";
+
+                const matchSearch = code.includes(keyword);
+                const matchStatus = !status || rowStatus === status;
+
+                row.style.display =
+                    matchSearch && matchStatus ? "" : "none";
+            });
+    }
+
+    searchInput.addEventListener("input", filterOrders);
+    statusFilter.addEventListener("change", filterOrders);
+</script>

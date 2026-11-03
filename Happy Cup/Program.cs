@@ -1,3 +1,6 @@
+
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
 using Repositories;
 using Services;
 
@@ -9,18 +12,50 @@ namespace Happy_Cup
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // MVC
             builder.Services.AddControllersWithViews();
-            builder.Services.AddDbContext<CoffeeGoDbContext>();
+
+            // Database
+            builder.Services.AddDbContext<CoffeeGoDbContext>(options =>
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString(
+                        "DefaultConnectionString")));
+
+            // Repository & Service
+            builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+            builder.Services.AddScoped<IAdminService, AdminService>();
+            builder.Services.AddScoped<IStaffRepository, StaffRepository>();
+            builder.Services.AddScoped<IStaffService, StaffService>();
+            // Authentication Cookie
+            builder.Services
+                .AddAuthentication(
+                    CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.LoginPath = "/Auth/Login";
+                    options.AccessDeniedPath = "/Auth/Login";
+                    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+                    options.SlidingExpiration = true;
+                    options.Cookie.HttpOnly = true;
+                    options.Cookie.SecurePolicy =
+                        CookieSecurePolicy.Always;
+                });
+
+            builder.Services.AddAuthorization();
+
+            // Session
             builder.Services.AddHttpContextAccessor();
 
-            // Business Services
-            builder.Services.AddScoped<IProductService, ProductService>();
-            builder.Services.AddScoped<ICartService, CartService>();
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(60);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // Error Handling
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
@@ -32,11 +67,20 @@ namespace Happy_Cup
 
             app.UseRouting();
 
+            // Session
+            app.UseSession();
+
+            // Authentication & Authorization
+            app.UseAuthentication();
             app.UseAuthorization();
 
+            // Attribute routes for Admin controllers
+            app.MapControllers();
+
+            // Default Route: Login
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}");
+                pattern: "{controller=Auth}/{action=Login}/{id?}");
 
             app.Run();
         }

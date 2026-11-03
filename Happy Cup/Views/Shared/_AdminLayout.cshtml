@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - EZ COFFEE Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --brand-primary: #8F1E1E;
+            --brand-dark: #6C1515;
+            --brand-light: #B73232;
+            --brand-accent: #E89A3C;
+            --brand-bg: #F8F9FA;
+            --text-dark: #222222;
+            --text-muted: #6C757D;
+            --sidebar-width: 270px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #F4F6F9;
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* Top Brand Header */
+        .admin-topbar {
+            background: #FFFFFF;
+            border-bottom: 1px solid #ECECEC;
+            height: 70px;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .brand-logo-badge {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-dark));
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 20px;
+            box-shadow: 0 3px 8px rgba(143, 30, 30, 0.35);
+        }
+
+        .brand-title {
+            font-weight: 800;
+            font-size: 19px;
+            color: var(--brand-primary);
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: #7A7A7A;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Red Navigation Header Bar (EZ Coffee Signature) */
+        .admin-sub-header {
+            background: linear-gradient(90deg, var(--brand-primary) 0%, var(--brand-dark) 100%);
+            color: #FFFFFF;
+            padding: 8px 24px;
+            font-size: 13.5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Admin Layout Grid */
+        .admin-wrapper {
+            display: flex;
+            min-height: calc(100vh - 110px);
+        }
+
+        /* Sidebar Styling */
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            background: #FFFFFF;
+            border-right: 1px solid #EAEAEA;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #9AA0A6;
+            letter-spacing: 0.8px;
+            padding: 10px 24px 6px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav-item {
+            margin: 3px 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 11px 16px;
+            border-radius: 10px;
+            color: #495057;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .sidebar-link i {
+            font-size: 18px;
+            margin-right: 12px;
+            color: #8C98A4;
+            transition: color 0.2s;
+        }
+
+        .sidebar-link:hover {
+            background-color: #FDF3F3;
+            color: var(--brand-primary);
+        }
+
+        .sidebar-link:hover i {
+            color: var(--brand-primary);
+        }
+
+        .sidebar-link.active {
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-dark) 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(143, 30, 30, 0.25);
+        }
+
+        .sidebar-link.active i {
+            color: #FFFFFF;
+        }
+
+        /* Content Area */
+        .admin-main {
+            flex-grow: 1;
+            padding: 24px 32px;
+            background-color: #F8F9FA;
+            overflow-x: hidden;
+        }
+
+        /* Cards & Components */
+        .admin-card {
+            background: #FFFFFF;
+            border-radius: 14px;
+            border: 1px solid #ECECEC;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .admin-card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid #F0F0F0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #FFFFFF;
+        }
+
+        .admin-card-title {
+            font-weight: 700;
+            font-size: 16px;
+            color: #212529;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-card-body {
+            padding: 24px;
+        }
+
+        /* Stat KPI Widget */
+        .stat-card {
+            background: #FFFFFF;
+            border-radius: 14px;
+            border: 1px solid #EAEAEA;
+            padding: 20px 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(143, 30, 30, 0.1);
+            border-color: #E2B2B2;
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #1A1A1A;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #6C757D;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Badges */
+        .badge-status {
+            font-weight: 600;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-active {
+            background-color: #E6F7ED;
+            color: #108A44;
+        }
+
+        .badge-inactive {
+            background-color: #FCE8E8;
+            color: #C5221F;
+        }
+
+        .badge-warning-custom {
+            background-color: #FEF3D6;
+            color: #B45309;
+        }
+
+        /* Buttons */
+        .btn-brand {
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-dark) 100%);
+            color: #FFFFFF;
+            font-weight: 600;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(143, 30, 30, 0.25);
+            transition: all 0.2s;
+        }
+
+        .btn-brand:hover {
+            background: linear-gradient(135deg, var(--brand-light) 0%, var(--brand-primary) 100%);
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+
+        .btn-brand-outline {
+            border: 1.5px solid var(--brand-primary);
+            color: var(--brand-primary);
+            font-weight: 600;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-brand-outline:hover {
+            background: var(--brand-primary);
+            color: #FFFFFF;
+        }
+
+        /* Tables */
+        .table-custom {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table-custom thead th {
+            background-color: #F9FAFB;
+            color: #4A5568;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 14px 18px;
+            border-bottom: 1px solid #EDF2F7;
+        }
+
+        .table-custom tbody td {
+            padding: 14px 18px;
+            vertical-align: middle;
+            border-bottom: 1px solid #F0F0F0;
+            font-size: 14px;
+        }
+
+        .table-custom tbody tr:hover {
+            background-color: #FAF5F5;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F1F1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C4C4C4;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9E9E9E;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOPBAR -->
+    <header class="admin-topbar">
+        <div class="container-fluid px-4 h-100 d-flex align-items-center justify-content-between">
+            <!-- Brand -->
+            <div class="d-flex align-items-center gap-3">
+                <div class="brand-logo-badge">
+                    <i class="bi bi-cup-hot-fill"></i>
+                </div>
+                <div>
+                    <div class="brand-title">EZ COFFEE</div>
+                    <div class="brand-subtitle">Hệ Thống Quản Trị Trung Tâm</div>
+                </div>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="d-flex align-items-center gap-3">
+                <a href="/" target="_blank" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Xem Cửa Hàng
+                </a>
+
+                <div class="vr h-50 mx-1"></div>
+
+                <!-- Admin Profile Info -->
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
+                        Admin
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark" style="font-size: 14px;">Admin</div>
+                        <div class="text-muted" style="font-size: 12px;"><i class="bi bi-shield-check text-success"></i> Quản trị viên</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- RED SUB-HEADER (EZ Coffee Signature) -->
+    <div class="admin-sub-header">
+        <div class="d-flex align-items-center gap-4">
+            <span><i class="bi bi-grid-fill me-1"></i> <strong>EZ COFFEE - ĐẬM ĐÀ BẢN SẮC VIỆT</strong></span>
+            <span class="d-none d-md-inline text-white-50">|</span>
+            <span class="d-none d-md-inline"><i class="bi bi-telephone-fill me-1"></i> Hotline: <strong>1900 1755</strong></span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span><i class="bi bi-clock-history me-1"></i> Giờ hoạt động: <strong>07:00 - 22:30</strong></span>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT WRAPPER -->
+    <div class="admin-wrapper">
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-section-title">Báo Cáo & Thống Kê</div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-nav-item">
+                    <a href="/Admin/Dashboard" class="sidebar-link @(ViewBag.ActiveMenu == "Dashboard" ? "active" : "")">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="/Admin/Statistics" class="sidebar-link @(ViewBag.ActiveMenu == "Statistics" ? "active" : "")">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>Thống Kê Doanh Thu</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-section-title mt-3">Quản Lý Menu & Hàng Hóa</div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-nav-item">
+                    <a href="/Admin/Categories" class="sidebar-link @(ViewBag.ActiveMenu == "Categories" ? "active" : "")">
+                        <i class="bi bi-tags-fill"></i>
+                        <span>Danh Mục Sản Phẩm</span>
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="/Admin/Products" class="sidebar-link @(ViewBag.ActiveMenu == "Products" ? "active" : "")">
+                        <i class="bi bi-cup-straw"></i>
+                        <span>Sản Phẩm & Size (S/M/L)</span>
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="/Admin/Toppings" class="sidebar-link @(ViewBag.ActiveMenu == "Toppings" ? "active" : "")">
+                        <i class="bi bi-egg-fried"></i>
+                        <span>Topping & Kho Hàng</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-section-title mt-3">Kinh Doanh & Nhân Sự</div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-nav-item">
+                    <a href="/Admin/Promotions" class="sidebar-link @(ViewBag.ActiveMenu == "Promotions" ? "active" : "")">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                        <span>Mã Giảm Giá</span>
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="/Admin/Users" class="sidebar-link @(ViewBag.ActiveMenu == "Users" ? "active" : "")">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Nhân Viên & Shipper</span>
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="/Admin/Settings" class="sidebar-link @(ViewBag.ActiveMenu == "Settings" ? "active" : "")">
+                        <i class="bi bi-sliders"></i>
+                        <span>Cài Đặt Cửa Hàng</span>
+                    </a>
+                </li>
+            </ul>
+
+            
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+            <!-- Toast / Alerts -->
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm d-flex align-items-center mb-4" role="alert" style="background-color: #E6F7ED; color: #108A44; border-radius: 12px;">
+                    <i class="bi bi-check-circle-fill fs-5 me-2"></i>
+                    <div>@TempData["SuccessMessage"]</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm d-flex align-items-center mb-4" role="alert" style="background-color: #FCE8E8; color: #C5221F; border-radius: 12px;">
+                    <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+                    <div>@TempData["ErrorMessage"]</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

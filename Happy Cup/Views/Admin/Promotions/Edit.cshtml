@@ -1,0 +1,134 @@
+@model Services.ViewModels.PromotionEditDto
+@{
+    Layout = "_AdminLayout";
+    bool isCreate = Model.PromotionId == 0;
+    ViewData["Title"] = isCreate ? "Tạo Mã Giảm Giá Mới" : $"Chỉnh Sửa Mã - {Model.Code}";
+}
+
+<div class="mb-4">
+    <a href="/Admin/Promotions" class="btn btn-sm btn-outline-secondary mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+    </a>
+    <h3 class="fw-bold mb-1" style="color: var(--brand-dark);">
+        <i class="bi @(isCreate ? "bi-plus-circle" : "bi-pencil-square") text-danger me-2"></i>
+        @(isCreate ? "Tạo Mã Giảm Giá / Voucher Mới" : $"Chỉnh Sửa Mã Khuyến Mãi: {Model.Code}")
+    </h3>
+    <p class="text-muted mb-0">Thiết lập điều kiện áp dụng, phần trăm/số tiền giảm và thời hạn chương trình.</p>
+</div>
+
+<form method="post" action="/Admin/Promotions/Save">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="PromotionId" />
+    <input type="hidden" asp-for="UsedCount" />
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-8">
+            <div class="admin-card mb-4">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">
+                        <i class="bi bi-ticket-detailed text-danger"></i> Chi Tiết Mã Khuyến Mãi
+                    </h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <!-- Mã Code -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Mã Khuyến Mãi (CODE) <span class="text-danger">*</span></label>
+                            <input type="text" asp-for="Code" class="form-control text-uppercase font-monospace fw-bold" placeholder="VD: HELLO2026, SUMMER10..." required />
+                            <span asp-validation-for="Code" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Loại Giảm Giá -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Loại Giảm Giá <span class="text-danger">*</span></label>
+                            <select asp-for="DiscountType" id="selectDiscountType" class="form-select" onchange="updateDiscountLabel()">
+                                <option value="PERCENT">Phần trăm (%) trên tổng đơn</option>
+                                <option value="FIXED">Số tiền cố định (VNĐ)</option>
+                            </select>
+                            <span asp-validation-for="DiscountType" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Mức Giảm -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" id="labelDiscountValue">Mức Giảm Giá <span class="text-danger">*</span></label>
+                            <input type="number" asp-for="DiscountValue" class="form-control" placeholder="VD: 10 hoặc 20000" min="1" step="any" required />
+                            <span asp-validation-for="DiscountValue" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Giảm Tối Đa -->
+                        <div class="col-md-6" id="groupMaxDiscount">
+                            <label class="form-label fw-bold">Giảm Tối Đa (VNĐ)</label>
+                            <input type="number" asp-for="MaxDiscount" class="form-control" placeholder="Để trống nếu không giới hạn" min="0" step="1000" />
+                            <span asp-validation-for="MaxDiscount" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Đơn Tối Thiểu -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Giá Trị Đơn Hàng Tối Thiểu (VNĐ)</label>
+                            <input type="number" asp-for="MinOrderAmount" class="form-control" placeholder="VD: 50000" min="0" step="1000" />
+                            <span asp-validation-for="MinOrderAmount" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Giới Hạn Lượt Dùng -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Số Lượng Mã Phát Hành</label>
+                            <input type="number" asp-for="UsageLimit" class="form-control" placeholder="Để trống nếu không giới hạn lượt dùng" min="1" />
+                            <span asp-validation-for="UsageLimit" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Ngày Bắt Đầu & Kết Thúc -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Ngày Bắt Đầu Hiệu Lực <span class="text-danger">*</span></label>
+                            <input type="date" asp-for="StartAt" class="form-control" required />
+                            <span asp-validation-for="StartAt" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Ngày Hết Hạn <span class="text-danger">*</span></label>
+                            <input type="date" asp-for="EndAt" class="form-control" required />
+                            <span asp-validation-for="EndAt" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Trạng thái kích hoạt -->
+                        <div class="col-12 mt-3">
+                            <div class="form-check form-switch p-3 border rounded-3 bg-light">
+                                <input class="form-check-input ms-1 me-2" type="checkbox" asp-for="IsActive" id="promoIsActive" />
+                                <label class="form-check-label fw-bold" for="promoIsActive">
+                                    Kích hoạt mã giảm giá này ngay sau khi lưu
+                                </label>
+                                <span class="d-block small text-muted ps-4">Nếu tắt, khách hàng sẽ không thể nhập mã này khi thanh toán đơn hàng.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/Admin/Promotions" class="btn btn-outline-secondary">Hủy bỏ</a>
+                        <button type="submit" class="btn btn-brand px-4">
+                            <i class="bi bi-save2 me-1"></i> @(isCreate ? "Tạo Mã Mới" : "Lưu Thay Đổi")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+    function updateDiscountLabel() {
+        const type = document.getElementById('selectDiscountType').value;
+        const label = document.getElementById('labelDiscountValue');
+        const maxGroup = document.getElementById('groupMaxDiscount');
+        if (type === 'PERCENT') {
+            label.innerHTML = 'Mức Giảm (%) <span class="text-danger">*</span>';
+            maxGroup.style.display = 'block';
+        } else {
+            label.innerHTML = 'Mức Giảm (VNĐ) <span class="text-danger">*</span>';
+            maxGroup.style.display = 'none';
+        }
+    }
+    document.addEventListener("DOMContentLoaded", updateDiscountLabel);
+</script>
+}

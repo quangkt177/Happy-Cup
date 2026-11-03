@@ -1,0 +1,185 @@
+@model List<Models.Category>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản Lý Danh Mục";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: var(--brand-dark);">
+            <i class="bi bi-tags-fill text-danger me-2"></i>Quản Lý Danh Mục Món
+        </h3>
+        <p class="text-muted mb-0">Quản lý các nhóm đồ uống và món ăn (Cà phê Việt Nam, Trà trái cây, Đá xay, Bánh ngọt,...)</p>
+    </div>
+
+    <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#createCategoryModal">
+        <i class="bi bi-plus-circle me-1"></i> Thêm Danh Mục Mới
+    </button>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h5 class="admin-card-title">
+            <i class="bi bi-list-stars text-danger"></i> Danh Sách Danh Mục Hiện Có (@Model.Count)
+        </h5>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Tên Danh Mục</th>
+                        <th class="text-center">Số Sản Phẩm</th>
+                        <th>Trạng Thái</th>
+                        <th class="text-end" style="width: 220px;">Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-muted">#@c.CategoryId</td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-6">@c.CategoryName</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-secondary-subtle text-secondary border px-3 py-1">
+                                        @c.Products.Count món
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (c.IsActive)
+                                    {
+                                        <span class="badge-status badge-active">
+                                            <i class="bi bi-check-circle-fill"></i> Đang hoạt động
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-inactive">
+                                            <i class="bi bi-x-circle-fill"></i> Tạm ẩn
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <!-- Edit Button -->
+                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                onclick="openEditCategoryModal(@c.CategoryId, '@Html.Raw(c.CategoryName.Replace("'", "\\'"))', @c.IsActive.ToString().ToLower())"
+                                                title="Sửa">
+                                            <i class="bi bi-pencil-fill"></i> Sửa
+                                        </button>
+
+                                        <!-- Toggle Status -->
+                                        <form method="post" action="/Admin/Categories/Toggle/@c.CategoryId" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm @(c.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                                    title="@(c.IsActive ? "Tắt hiển thị" : "Bật hiển thị")">
+                                                <i class="bi @(c.IsActive ? "bi-eye-slash-fill" : "bi-eye-fill")"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Delete -->
+                                        <form method="post" action="/Admin/Categories/Delete/@c.CategoryId" class="d-inline"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục này? Nếu danh mục có sản phẩm, hệ thống sẽ tự động chuyển sang tạm ẩn.');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2"></i>
+                                <p class="mt-2 mb-0">Chưa có danh mục nào được tạo.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm Danh Mục -->
+<div class="modal fade" id="createCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" action="/Admin/Categories/Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-header" style="background-color: var(--brand-primary); color: white;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-folder-plus me-1"></i> Thêm Danh Mục Mới
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên Danh Mục <span class="text-danger">*</span></label>
+                        <input type="text" name="categoryName" class="form-control" placeholder="VD: Cà phê Việt Nam, Trà trái cây..." required />
+                    </div>
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" name="isActive" value="true" id="createIsActive" checked />
+                        <label class="form-check-label fw-semibold" for="createIsActive">Kích hoạt hiển thị trên menu cửa hàng</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-brand">Tạo Danh Mục</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Chỉnh Sửa Danh Mục -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post" action="/Admin/Categories/Edit">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editCategoryId" />
+                <div class="modal-header" style="background-color: var(--brand-primary); color: white;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-pencil-square me-1"></i> Cập Nhật Danh Mục
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên Danh Mục <span class="text-danger">*</span></label>
+                        <input type="text" name="categoryName" id="editCategoryName" class="form-control" required />
+                    </div>
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" name="isActive" value="true" id="editIsActive" />
+                        <label class="form-check-label fw-semibold" for="editIsActive">Kích hoạt hiển thị</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-brand">Lưu Thay Đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openEditCategoryModal(id, name, isActive) {
+        document.getElementById('editCategoryId').value = id;
+        document.getElementById('editCategoryName').value = name;
+        document.getElementById('editIsActive').checked = isActive;
+        new bootstrap.Modal(document.getElementById('editCategoryModal')).show();
+    }
+</script>
+}

@@ -1,0 +1,224 @@
+@model Services.ViewModels.ProductEditDto
+@{
+    Layout = "_AdminLayout";
+    bool isCreate = Model.ProductId == 0;
+    ViewData["Title"] = isCreate ? "Thêm Sản Phẩm Mới" : $"Chỉnh Sửa - {Model.ProductName}";
+    var categories = ViewBag.Categories as List<Models.Category> ?? new();
+    var allToppings = ViewBag.AllToppings as List<Models.Topping> ?? new();
+}
+
+<div class="mb-4">
+    <a href="/Admin/Products" class="btn btn-sm btn-outline-secondary mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+    </a>
+    <h3 class="fw-bold mb-1" style="color: var(--brand-dark);">
+        <i class="bi @(isCreate ? "bi-plus-circle" : "bi-pencil-square") text-danger me-2"></i>
+        @(isCreate ? "Thêm Món Mới Vào Thực Đơn" : $"Chỉnh Sửa Món: {Model.ProductName}")
+    </h3>
+    <p class="text-muted mb-0">Cấu hình thông tin chi tiết, giá các size và lựa chọn topping áp dụng.</p>
+</div>
+
+<form method="post" action="/Admin/Products/Save">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="ProductId" />
+
+    <div class="row g-4">
+        <!-- Cột trái: Thông tin cơ bản & Size -->
+        <div class="col-lg-8">
+            <div class="admin-card mb-4">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">
+                        <i class="bi bi-info-circle text-danger"></i> 1. Thông Tin Cơ Bản
+                    </h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold">Tên Sản Phẩm <span class="text-danger">*</span></label>
+                            <input type="text" asp-for="ProductName" class="form-control" placeholder="VD: Trà Đào Cam Sả, Bạc Xỉu..." required />
+                            <span asp-validation-for="ProductName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Danh Mục <span class="text-danger">*</span></label>
+                            <select asp-for="CategoryId" class="form-select" required>
+                                <option value="">-- Chọn danh mục --</option>
+                                @foreach (var c in categories)
+                                {
+                                    <option value="@c.CategoryId">@c.CategoryName</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Mô Tả Sản Phẩm</label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Hương vị, thành phần nổi bật..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cấu hình Giá theo Size -->
+            <div class="admin-card mb-4">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">
+                        <i class="bi bi-tag-fill text-danger"></i> 2. Cấu Hình Giá Theo Size (S / M / L)
+                    </h5>
+                    <span class="small text-muted">Chọn các size quán phục vụ và đặt giá tương ứng</span>
+                </div>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <!-- Size S -->
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded-3 bg-light">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" asp-for="HasSizeS" id="checkSizeS" onchange="toggleSize('S')" />
+                                    <label class="form-check-label fw-bold" for="checkSizeS">Size Nhỏ (S)</label>
+                                </div>
+                                <label class="form-label small text-muted">Giá bán (VNĐ):</label>
+                                <input type="number" asp-for="PriceS" id="inputPriceS" class="form-control" placeholder="VD: 25000" step="1000" />
+                            </div>
+                        </div>
+
+                        <!-- Size M -->
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded-3 bg-light">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" asp-for="HasSizeM" id="checkSizeM" onchange="toggleSize('M')" />
+                                    <label class="form-check-label fw-bold text-danger" for="checkSizeM">Size Vừa (M) - Chuẩn</label>
+                                </div>
+                                <label class="form-label small text-muted">Giá bán (VNĐ):</label>
+                                <input type="number" asp-for="PriceM" id="inputPriceM" class="form-control" placeholder="VD: 32000" step="1000" />
+                            </div>
+                        </div>
+
+                        <!-- Size L -->
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded-3 bg-light">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" asp-for="HasSizeL" id="checkSizeL" onchange="toggleSize('L')" />
+                                    <label class="form-check-label fw-bold" for="checkSizeL">Size Lớn (L)</label>
+                                </div>
+                                <label class="form-label small text-muted">Giá bán (VNĐ):</label>
+                                <input type="number" asp-for="PriceL" id="inputPriceL" class="form-control" placeholder="VD: 39000" step="1000" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cấu hình Topping liên kết -->
+            <div class="admin-card mb-4">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">
+                        <i class="bi bi-egg-fried text-danger"></i> 3. Topping Có Thể Thêm Vào Món Này
+                    </h5>
+                    <span class="small text-muted">Tích chọn các loại topping khách hàng có thể gọi kèm</span>
+                </div>
+                <div class="admin-card-body">
+                    @if (allToppings.Any())
+                    {
+                        <div class="row g-2">
+                            @foreach (var t in allToppings)
+                            {
+                                bool isChecked = Model.SelectedToppingIds.Contains(t.ToppingId);
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="form-check p-2 border rounded-3 bg-light d-flex align-items-center">
+                                        <input class="form-check-input ms-1 me-2" type="checkbox" name="SelectedToppingIds" value="@t.ToppingId" id="top_@t.ToppingId" @(isChecked ? "checked" : "") />
+                                        <label class="form-check-label w-100 cursor-pointer" for="top_@t.ToppingId">
+                                            <span class="fw-semibold text-dark">@t.ToppingName</span>
+                                            <span class="text-danger small d-block">+@t.Price.ToString("N0") đ</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted small">Chưa có topping nào trong hệ thống. Bạn có thể tạo topping tại mục "Topping & Kho Hàng".</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Hình ảnh & Trạng thái kinh doanh -->
+        <div class="col-lg-4">
+            <!-- Hình ảnh -->
+            <div class="admin-card mb-4">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">
+                        <i class="bi bi-image text-danger"></i> Hình Ảnh Sản Phẩm
+                    </h5>
+                </div>
+                <div class="admin-card-body text-center">
+                    <div class="mb-3">
+                        <img id="imagePreview" src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500&auto=format&fit=crop&q=60" : Model.ImageUrl)"
+                             alt="Preview" class="img-fluid rounded-3 border shadow-sm" style="max-height: 220px; width: 100%; object-fit: cover;" />
+                    </div>
+                    <div class="text-start">
+                        <label class="form-label fw-bold small">URL Hình Ảnh</label>
+                        <input type="text" asp-for="ImageUrl" id="inputImageUrl" class="form-control" placeholder="https://..." oninput="updateImagePreview(this.value)" />
+                        <span class="form-text text-muted" style="font-size: 11px;">Dán liên kết ảnh (.jpg, .png, .webp) để hiển thị.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trạng thái kinh doanh & Nút Lưu -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">
+                        <i class="bi bi-check-circle text-danger"></i> Trạng Thái Kinh Doanh
+                    </h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" asp-for="IsAvailable" id="checkAvailable" />
+                        <label class="form-check-label fw-bold" for="checkAvailable">Đang bán (Hiển thị cho khách đặt)</label>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-brand py-2 fs-6">
+                            <i class="bi bi-save2-fill me-1"></i> @(isCreate ? "Tạo Món Mới" : "Lưu Cập Nhật")
+                        </button>
+                        <a href="/Admin/Products" class="btn btn-outline-secondary">Hủy bỏ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+    function updateImagePreview(url) {
+        const preview = document.getElementById('imagePreview');
+        if (url && url.trim().length > 5) {
+            preview.src = url;
+        } else {
+            preview.src = "https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500&auto=format&fit=crop&q=60";
+        }
+    }
+
+    function toggleSize(size) {
+        const check = document.getElementById('checkSize' + size);
+        const input = document.getElementById('inputPrice' + size);
+        if (check && input) {
+            input.disabled = !check.checked;
+            if (!check.checked) {
+                input.value = '';
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        toggleSize('S');
+        toggleSize('M');
+        toggleSize('L');
+    });
+</script>
+}
