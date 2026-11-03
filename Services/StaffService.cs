@@ -1,4 +1,3 @@
-﻿
 using Microsoft.EntityFrameworkCore;
 using Models;
 using Repositories;
@@ -70,7 +69,7 @@ namespace Services
                     OrderId = orderId,
                     OldStatus = oldStatus,
                     NewStatus = newStatus,
-                    ChangedByUserId = userId,
+                    ChangedByUserId = userId > 0 ? userId : null,
                     Note = note,
                     ChangedAt = DateTime.UtcNow
                 });
@@ -197,7 +196,7 @@ namespace Services
                     OrderId = orderId,
                     OldStatus = "READY_FOR_DELIVERY",
                     NewStatus = "ASSIGNED",
-                    ChangedByUserId = staffId,
+                    ChangedByUserId = staffId > 0 ? staffId : null,
                     Note = $"Phân công shipper ID {shipperId}",
                     ChangedAt = DateTime.UtcNow
                 });
@@ -404,7 +403,7 @@ namespace Services
                     OrderId = order.OrderId,
                     OldStatus = oldStatus,
                     NewStatus = newStatus,
-                    ChangedByUserId = userId,
+                    ChangedByUserId = userId > 0 ? userId : null,
                     Note = note,
                     ChangedAt = DateTime.UtcNow
                 });

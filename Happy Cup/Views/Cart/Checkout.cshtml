@@ -112,13 +112,16 @@
                         <span class="h4 fw-bold text-danger mb-0">@Model.TotalAmount.ToString("#,##0") ₫</span>
                     </div>
 
-                    <div class="alert alert-info py-2 px-3 small mb-3">
-                        <i class="bi bi-info-circle-fill me-1"></i> Module Checkout sẵn sàng tích hợp với Order & Payment service của nhóm.
+                    <div class="alert alert-info py-2 px-3 small mb-3" role="status">
+                        <i class="bi bi-info-circle-fill me-1"></i> Đặt hàng trực tuyến hiện chưa khả dụng. Vui lòng gọi hotline 1900 1755 để được hỗ trợ đặt món.
                     </div>
 
-                    <button type="button" class="btn btn-danger btn-lg w-100 fw-bold text-uppercase shadow-sm py-3" onclick="alert('Đã sẵn sàng tạo đơn hàng! Tích hợp tiếp theo với Order & Payment service.')">
-                        <i class="bi bi-bag-check-fill me-1"></i> Đặt Hàng Ngay
+                    <button type="button" class="btn btn-secondary btn-lg w-100 fw-bold py-3 mb-2" disabled>
+                        Chưa hỗ trợ đặt hàng trực tuyến
                     </button>
+                    <a href="tel:19001755" class="btn btn-danger btn-lg w-100 fw-bold py-3">
+                        <i class="bi bi-telephone-fill me-1"></i> Gọi hỗ trợ đặt món
+                    </a>
                 </div>
             </div>
         </div>

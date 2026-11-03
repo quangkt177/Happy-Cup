@@ -8,74 +8,76 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
     <style>
         :root {
-            --brand-primary: #8F1E1E;
-            --brand-dark: #6C1515;
-            --brand-light: #B73232;
-            --brand-accent: #E89A3C;
-            --brand-bg: #F8F9FA;
-            --text-dark: #222222;
-            --text-muted: #6C757D;
+            --brand-primary: #BB2731;
+            --brand-dark: #052A45;
+            --brand-light: #FF7272;
+            --brand-accent: #0071FE;
+            --brand-bg: #F9F9F6;
+            --text-dark: #000000;
+            --text-muted: #676C71;
             --sidebar-width: 270px;
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #F4F6F9;
-            color: var(--text-dark);
+            font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--color-neutral-1);
+            color: var(--color-canvas);
             min-height: 100vh;
         }
 
         /* Top Brand Header */
         .admin-topbar {
-            background: #FFFFFF;
-            border-bottom: 1px solid #ECECEC;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-hairline);
             height: 70px;
             position: sticky;
             top: 0;
-            z-index: 1020;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            z-index: var(--z-sticky);
+            box-shadow: none;
         }
 
         .brand-logo-badge {
             width: 44px;
             height: 44px;
-            background: linear-gradient(135deg, var(--brand-primary), var(--brand-dark));
-            border-radius: 50%;
+            background-color: var(--color-brand-red);
+            border-radius: var(--rounded-full);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #FFFFFF;
-            font-size: 20px;
-            box-shadow: 0 3px 8px rgba(143, 30, 30, 0.35);
+            color: var(--color-surface);
+            font-size: 18px;
+            box-shadow: none;
         }
 
         .brand-title {
-            font-weight: 800;
-            font-size: 19px;
-            color: var(--brand-primary);
-            letter-spacing: 0.5px;
-            line-height: 1.1;
+            font-weight: 700;
+            font-size: 22.4px;
+            color: var(--color-accent-1);
+            letter-spacing: 0px;
+            line-height: 1.2;
         }
 
         .brand-subtitle {
-            font-size: 11px;
-            color: #7A7A7A;
-            letter-spacing: 0.8px;
+            font-size: 12px;
+            color: var(--color-canvas);
+            letter-spacing: 1.4px;
             text-transform: uppercase;
-            font-weight: 600;
+            font-weight: 400;
         }
 
-        /* Red Navigation Header Bar (EZ Coffee Signature) */
+        /* Red Navigation Header Bar (Design.md Navigation Bar) */
         .admin-sub-header {
-            background: linear-gradient(90deg, var(--brand-primary) 0%, var(--brand-dark) 100%);
-            color: #FFFFFF;
-            padding: 8px 24px;
-            font-size: 13.5px;
-            font-weight: 500;
+            background-color: var(--color-brand-red);
+            color: var(--color-surface);
+            box-shadow: var(--shadow-sm);
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 400;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -84,26 +86,26 @@
         /* Admin Layout Grid */
         .admin-wrapper {
             display: flex;
-            min-height: calc(100vh - 110px);
+            min-height: calc(100vh - 118px);
         }
 
         /* Sidebar Styling */
         .admin-sidebar {
             width: var(--sidebar-width);
-            background: #FFFFFF;
-            border-right: 1px solid #EAEAEA;
+            background: var(--color-surface);
+            border-right: 1px solid var(--color-hairline);
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
-            padding: 20px 0;
+            padding: 16px 0;
         }
 
         .sidebar-section-title {
-            font-size: 11px;
+            font-size: 12px;
             text-transform: uppercase;
             font-weight: 700;
-            color: #9AA0A6;
-            letter-spacing: 0.8px;
+            color: var(--color-accent-1);
+            letter-spacing: 1.4px;
             padding: 10px 24px 6px;
         }
 
@@ -114,138 +116,138 @@
         }
 
         .sidebar-nav-item {
-            margin: 3px 12px;
+            margin: 4px 12px;
         }
 
         .sidebar-link {
             display: flex;
             align-items: center;
-            padding: 11px 16px;
-            border-radius: 10px;
-            color: #495057;
+            padding: 10px 16px;
+            border-radius: var(--rounded-full);
+            color: var(--color-canvas);
             text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
-            transition: all 0.2s ease-in-out;
+            font-weight: 400;
+            font-size: 15px;
+            transition: var(--transition);
         }
 
         .sidebar-link i {
             font-size: 18px;
             margin-right: 12px;
-            color: #8C98A4;
+            color: var(--color-accent-1);
             transition: color 0.2s;
         }
 
         .sidebar-link:hover {
-            background-color: #FDF3F3;
-            color: var(--brand-primary);
+            background-color: var(--color-neutral-1);
+            color: var(--color-link-hover);
+            text-decoration: none;
         }
 
         .sidebar-link:hover i {
-            color: var(--brand-primary);
+            color: var(--color-primary);
         }
 
         .sidebar-link.active {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-dark) 100%);
-            color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(143, 30, 30, 0.25);
+            background-color: var(--color-brand-red);
+            color: var(--color-surface);
+            font-weight: 500;
+            box-shadow: none;
         }
 
         .sidebar-link.active i {
-            color: #FFFFFF;
+            color: var(--color-surface);
         }
 
         /* Content Area */
         .admin-main {
             flex-grow: 1;
-            padding: 24px 32px;
-            background-color: #F8F9FA;
+            padding: 24px;
+            background-color: var(--color-neutral-1);
             overflow-x: hidden;
         }
 
-        /* Cards & Components */
+        /* Cards & Components (Design.md Default Card: 8px radius, flat base) */
         .admin-card {
-            background: #FFFFFF;
-            border-radius: 14px;
-            border: 1px solid #ECECEC;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+            background: var(--color-surface);
+            border-radius: var(--rounded-md);
+            border: 1px solid var(--color-hairline);
+            box-shadow: none;
             margin-bottom: 24px;
             overflow: hidden;
-            transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .admin-card-header {
-            padding: 18px 24px;
-            border-bottom: 1px solid #F0F0F0;
+            padding: 16px;
+            border-bottom: 1px solid var(--color-hairline);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #FFFFFF;
+            background: var(--color-surface);
         }
 
         .admin-card-title {
-            font-weight: 700;
-            font-size: 16px;
-            color: #212529;
+            font-weight: 500;
+            font-size: 18px;
+            color: var(--color-canvas);
             margin: 0;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .admin-card-body {
-            padding: 24px;
+            padding: 16px;
         }
 
         /* Stat KPI Widget */
         .stat-card {
-            background: #FFFFFF;
-            border-radius: 14px;
-            border: 1px solid #EAEAEA;
-            padding: 20px 22px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            background: var(--color-surface);
+            border-radius: var(--rounded-md);
+            border: 1px solid var(--color-hairline);
+            padding: 16px;
+            box-shadow: none;
             position: relative;
             overflow: hidden;
-            transition: all 0.25s ease;
+            transition: var(--transition);
         }
 
         .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(143, 30, 30, 0.1);
-            border-color: #E2B2B2;
+            box-shadow: var(--shadow-md);
+            border-color: var(--color-neutral-2);
         }
 
         .stat-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            border-radius: var(--rounded-full);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
+            font-size: 20px;
         }
 
         .stat-value {
-            font-size: 26px;
-            font-weight: 800;
-            color: #1A1A1A;
+            font-size: 22.4px;
+            font-weight: 500;
+            color: var(--color-canvas);
             line-height: 1.2;
         }
 
         .stat-label {
-            font-size: 13px;
-            color: #6C757D;
-            font-weight: 600;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 400;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 1.4px;
         }
 
         /* Badges */
         .badge-status {
-            font-weight: 600;
+            font-weight: 700;
             font-size: 12px;
-            padding: 6px 12px;
-            border-radius: 30px;
+            padding: 4px 12px;
+            border-radius: var(--rounded-full);
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -258,7 +260,7 @@
 
         .badge-inactive {
             background-color: #FCE8E8;
-            color: #C5221F;
+            color: var(--color-accent-1);
         }
 
         .badge-warning-custom {
@@ -266,37 +268,40 @@
             color: #B45309;
         }
 
-        /* Buttons */
+        /* Buttons (Design.md Pill Shape) */
         .btn-brand {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-dark) 100%);
-            color: #FFFFFF;
-            font-weight: 600;
+            background-color: var(--color-brand-red);
+            color: var(--color-surface) !important;
+            font-weight: 400;
+            font-size: 14px;
             border: none;
-            padding: 9px 18px;
-            border-radius: 8px;
-            box-shadow: 0 3px 8px rgba(143, 30, 30, 0.25);
-            transition: all 0.2s;
+            padding: 8px 20px;
+            min-height: 36px;
+            border-radius: var(--rounded-full) !important;
+            box-shadow: none;
+            transition: var(--transition);
+            text-decoration: none !important;
         }
 
         .btn-brand:hover {
-            background: linear-gradient(135deg, var(--brand-light) 0%, var(--brand-primary) 100%);
-            color: #FFFFFF;
-            transform: translateY(-1px);
+            background-color: var(--color-btn-hover-bg);
+            color: var(--color-surface) !important;
         }
 
         .btn-brand-outline {
-            border: 1.5px solid var(--brand-primary);
-            color: var(--brand-primary);
-            font-weight: 600;
+            border: 2px solid var(--color-accent-1);
+            color: var(--color-canvas);
+            font-weight: 400;
+            font-size: 14px;
             background: transparent;
             padding: 8px 16px;
-            border-radius: 8px;
-            transition: all 0.2s;
+            border-radius: var(--rounded-full) !important;
+            transition: var(--transition);
         }
 
         .btn-brand-outline:hover {
-            background: var(--brand-primary);
-            color: #FFFFFF;
+            background: var(--color-active-bg);
+            color: var(--color-accent-1);
         }
 
         /* Tables */
@@ -307,41 +312,25 @@
         }
 
         .table-custom thead th {
-            background-color: #F9FAFB;
-            color: #4A5568;
+            background-color: var(--color-neutral-1);
+            color: var(--color-canvas);
             font-weight: 700;
-            font-size: 13px;
+            font-size: 12px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 14px 18px;
-            border-bottom: 1px solid #EDF2F7;
+            letter-spacing: 1.4px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--color-hairline);
         }
 
         .table-custom tbody td {
-            padding: 14px 18px;
+            padding: 12px 16px;
             vertical-align: middle;
-            border-bottom: 1px solid #F0F0F0;
-            font-size: 14px;
+            border-bottom: 1px solid var(--color-hairline);
+            font-size: 15px;
         }
 
         .table-custom tbody tr:hover {
-            background-color: #FAF5F5;
-        }
-
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #F1F1F1;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #C4C4C4;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #9E9E9E;
+            background-color: var(--color-neutral-1);
         }
     </style>
 </head>
@@ -349,9 +338,9 @@
 
     <!-- TOPBAR -->
     <header class="admin-topbar">
-        <div class="container-fluid px-4 h-100 d-flex align-items-center justify-content-between">
+        <div class="ez-container h-100 d-flex align-items-center justify-content-between">
             <!-- Brand -->
-            <div class="d-flex align-items-center gap-3">
+            <a href="/Admin/Dashboard" class="d-flex align-items-center gap-3 text-decoration-none">
                 <div class="brand-logo-badge">
                     <i class="bi bi-cup-hot-fill"></i>
                 </div>
@@ -359,11 +348,14 @@
                     <div class="brand-title">EZ COFFEE</div>
                     <div class="brand-subtitle">Hệ Thống Quản Trị Trung Tâm</div>
                 </div>
-            </div>
+            </a>
 
             <!-- Header Actions -->
-            <div class="d-flex align-items-center gap-3">
-                <a href="/" target="_blank" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+            <div class="d-flex align-items-center gap-2">
+                <a href="/Staff" class="link-sm">
+                    <i class="bi bi-clipboard-check me-1"></i> Quầy Staff
+                </a>
+                <a href="/" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-box-arrow-up-right me-1"></i> Xem Cửa Hàng
                 </a>
 
@@ -371,13 +363,20 @@
 
                 <!-- Admin Profile Info -->
                 <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
-                        Admin
+                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                         style="width: 36px; height: 36px; background-color: var(--color-hairline); color: var(--color-accent-1);">
+                        <i class="bi bi-person-fill"></i>
                     </div>
-                    <div>
-                        <div class="fw-bold text-dark" style="font-size: 14px;">Admin</div>
+                    <div class="d-none d-sm-block">
+                        <div class="fw-bold text-dark" style="font-size: 14px;">@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Admin")</div>
                         <div class="text-muted" style="font-size: 12px;"><i class="bi bi-shield-check text-success"></i> Quản trị viên</div>
                     </div>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="/Auth/Logout" class="btn btn-sm btn-outline-secondary ms-1" title="Đăng xuất">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </a>
+                    }
                 </div>
             </div>
         </div>
@@ -385,13 +384,15 @@
 
     <!-- RED SUB-HEADER (EZ Coffee Signature) -->
     <div class="admin-sub-header">
-        <div class="d-flex align-items-center gap-4">
-            <span><i class="bi bi-grid-fill me-1"></i> <strong>EZ COFFEE - ĐẬM ĐÀ BẢN SẮC VIỆT</strong></span>
-            <span class="d-none d-md-inline text-white-50">|</span>
-            <span class="d-none d-md-inline"><i class="bi bi-telephone-fill me-1"></i> Hotline: <strong>1900 1755</strong></span>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <span><i class="bi bi-clock-history me-1"></i> Giờ hoạt động: <strong>07:00 - 22:30</strong></span>
+        <div class="ez-container d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-4">
+                <span><i class="bi bi-grid-fill me-1"></i> <strong>EZ COFFEE - ĐẬM ĐÀ BẢN SẮC VIỆT</strong></span>
+                <span class="d-none d-md-inline text-white-50">|</span>
+                <span class="d-none d-md-inline"><i class="bi bi-telephone-fill me-1"></i> Hotline: <strong>1900 1755</strong></span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span><i class="bi bi-clock-history me-1"></i> Giờ hoạt động: <strong>07:00 - 22:30</strong></span>
+            </div>
         </div>
     </div>
 
@@ -458,8 +459,6 @@
                     </a>
                 </li>
             </ul>
-
-            
         </aside>
 
         <!-- MAIN CONTENT -->
@@ -467,7 +466,7 @@
             <!-- Toast / Alerts -->
             @if (TempData["SuccessMessage"] != null)
             {
-                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm d-flex align-items-center mb-4" role="alert" style="background-color: #E6F7ED; color: #108A44; border-radius: 12px;">
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4" role="alert" style="border-radius: var(--rounded-md);">
                     <i class="bi bi-check-circle-fill fs-5 me-2"></i>
                     <div>@TempData["SuccessMessage"]</div>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -475,7 +474,7 @@
             }
             @if (TempData["ErrorMessage"] != null)
             {
-                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm d-flex align-items-center mb-4" role="alert" style="background-color: #FCE8E8; color: #C5221F; border-radius: 12px;">
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert" style="border-radius: var(--rounded-md);">
                     <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
                     <div>@TempData["ErrorMessage"]</div>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>

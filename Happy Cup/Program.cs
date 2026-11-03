@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Repositories;
@@ -26,6 +25,9 @@ namespace Happy_Cup
             builder.Services.AddScoped<IAdminService, AdminService>();
             builder.Services.AddScoped<IStaffRepository, StaffRepository>();
             builder.Services.AddScoped<IStaffService, StaffService>();
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<ICartService, CartService>();
+
             // Authentication Cookie
             builder.Services
                 .AddAuthentication(
@@ -38,7 +40,7 @@ namespace Happy_Cup
                     options.SlidingExpiration = true;
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy =
-                        CookieSecurePolicy.Always;
+                        CookieSecurePolicy.SameAsRequest;
                 });
 
             builder.Services.AddAuthorization();
@@ -74,13 +76,13 @@ namespace Happy_Cup
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // Attribute routes for Admin controllers
+            // Attribute routes for Admin & Staff controllers
             app.MapControllers();
 
-            // Default Route: Login
+            // Default Route: Home
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Auth}/{action=Login}/{id?}");
+                pattern: "{controller=Home}/{action=Index}/{id?}");
 
             app.Run();
         }

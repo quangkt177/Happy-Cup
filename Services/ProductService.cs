@@ -37,23 +37,35 @@ namespace Services
                 .ToListAsync();
         }
 
-        public async Task<List<Product>> GetProductsAsync(int? categoryId = null, string? search = null, string? sort = null)
+        private IQueryable<Product> AvailableProducts(string? search)
         {
-            var query = _context.Products
-                .Include(p => p.Category)
-                .Include(p => p.ProductVariants)
-                .Where(p => p.IsAvailable);
-
-            if (categoryId.HasValue && categoryId.Value > 0)
-            {
-                query = query.Where(p => p.CategoryId == categoryId.Value);
-            }
+            var query = _context.Products.Where(p => p.IsAvailable);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var keyword = search.Trim().ToLower();
-                query = query.Where(p => p.ProductName.ToLower().Contains(keyword) || 
+                query = query.Where(p => p.ProductName.ToLower().Contains(keyword) ||
                                         (p.Description != null && p.Description.ToLower().Contains(keyword)));
+            }
+
+            return query;
+        }
+
+        public Task<int> GetProductCountAsync(string? search = null)
+        {
+            return AvailableProducts(search).CountAsync();
+        }
+
+        public async Task<List<Product>> GetProductsAsync(int? categoryId = null, string? search = null, string? sort = null)
+        {
+            var query = AvailableProducts(search)
+                .Include(p => p.Category)
+                .Include(p => p.ProductVariants)
+                .AsQueryable();
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(p => p.CategoryId == categoryId.Value);
             }
 
             switch (sort)

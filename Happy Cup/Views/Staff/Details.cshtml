@@ -1,4 +1,3 @@
-﻿
 @model Models.Order
 
 @{
@@ -21,49 +20,47 @@
 
 <style>
     .detail-page {
-        background: #f6f8fb;
+        background-color: var(--color-neutral-1);
         min-height: 80vh;
-        padding: 30px 0;
+        padding: var(--spacing-lg) 0;
     }
 
     .detail-card {
-        background: #fff;
-        border-radius: 14px;
-        padding: 25px;
-        margin-bottom: 22px;
-        box-shadow: 0 4px 18px rgba(0,0,0,.05);
-    }
-
-    .detail-title {
-        font-weight: 800;
-        color: #263238;
+        background-color: var(--color-surface);
+        border-radius: var(--rounded-md);
+        border: var(--border-thin) solid var(--color-hairline);
+        padding: var(--spacing-md);
+        margin-bottom: var(--spacing-lg);
+        box-shadow: none;
     }
 
     .detail-label {
-        color: #64748b;
-        font-size: 14px;
-        margin-bottom: 5px;
+        color: var(--text-secondary);
+        font-size: 13px;
+        margin-bottom: 4px;
     }
 
     .detail-value {
-        font-weight: 600;
-        color: #263238;
+        font-weight: 500;
+        font-size: 16px;
+        color: var(--color-canvas);
     }
 
     .detail-status {
-        display: inline-block;
-        padding: 9px 16px;
-        border-radius: 30px;
-        background: #e0f2fe;
-        color: #0369a1;
+        display: inline-flex;
+        padding: 4px 15px;
+        border-radius: var(--rounded-full);
+        background-color: var(--color-neutral-1);
+        color: var(--color-primary);
+        border: var(--border-thin) solid var(--color-primary);
         font-weight: 700;
+        font-size: 14px;
     }
 
     .action-btn {
-        padding: 12px 20px;
-        border-radius: 9px;
-        font-weight: 700;
-        min-width: 190px;
+        min-height: 44px;
+        border-radius: var(--rounded-full) !important;
+        font-weight: 500;
     }
 
     .detail-table {
@@ -73,26 +70,28 @@
 
     .detail-table th,
     .detail-table td {
-        padding: 13px;
-        border-bottom: 1px solid #e2e8f0;
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-bottom: var(--border-thin) solid var(--color-hairline);
         text-align: left;
     }
 
     .detail-table th {
-        color: #64748b;
-        background: #f8fafc;
+        color: var(--color-canvas);
+        background-color: var(--color-neutral-1);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
     }
 </style>
 
 <div class="detail-page">
-    <div class="container">
+    <div class="ez-container">
 
-        <div class="d-flex justify-content-between
-                    align-items-center mb-4 flex-wrap gap-2">
-
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
-                <h2 class="detail-title">
-                    Chi tiết đơn @Model.OrderCode
+                <h2 class="typography-heading-lg text-uppercase mb-1">
+                    <i class="bi bi-receipt text-danger me-2"></i>Chi tiết đơn @Model.OrderCode
                 </h2>
                 <p class="text-muted mb-0">
                     Quản lý và cập nhật trạng thái đơn hàng
@@ -102,42 +101,47 @@
             <a asp-controller="Staff"
                asp-action="Index"
                class="btn btn-outline-secondary">
-                Quay lại danh sách
+                <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
             </a>
         </div>
 
         @if (TempData["Success"] != null)
         {
-            <div class="alert alert-success">
-                @TempData["Success"]
+            <div class="alert alert-success" style="border-radius: var(--rounded-md);">
+                <i class="bi bi-check-circle-fill me-1"></i> @TempData["Success"]
             </div>
         }
 
         @if (TempData["Error"] != null)
         {
-            <div class="alert alert-danger">
-                @TempData["Error"]
+            <div class="alert alert-danger" style="border-radius: var(--rounded-md);">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> @TempData["Error"]
             </div>
         }
 
-        <div class="row">
+        <div class="row g-4">
             <div class="col-lg-8">
 
                 <div class="detail-card">
-                    <h5 class="fw-bold mb-4">Thông tin đơn hàng</h5>
+                    <h4 class="typography-heading-md mb-3 pb-2 border-bottom">Thông tin đơn hàng</h4>
 
-                    <div class="row g-4">
+                    <div class="row g-3">
                         <div class="col-md-6">
                             <div class="detail-label">Mã đơn hàng</div>
                             <div class="detail-value">@Model.OrderCode</div>
                         </div>
 
                         <div class="col-md-6">
+                            <div class="detail-label">Khách hàng</div>
+                            <div class="detail-value">@Model.CustomerName (@Model.CustomerPhone)</div>
+                        </div>
+
+                        <div class="col-md-6">
                             <div class="detail-label">Loại đơn</div>
                             <div class="detail-value">
                                 @(Model.OrderType == "PICKUP"
-                                    ? "Take Away"
-                                    : "Delivery")
+                                    ? "Take Away (Nhận tại quầy)"
+                                    : "Delivery (Giao tận nơi)")
                             </div>
                         </div>
 
@@ -158,29 +162,31 @@
                         <div class="col-md-6">
                             <div class="detail-label">Thanh toán</div>
                             <div class="detail-value">
-                                @Model.PaymentStatus
+                                @Model.PaymentMethod - @Model.PaymentStatus
                             </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <div class="detail-label">Phương thức</div>
-                            <div class="detail-value">
-                                @Model.PaymentMethod
+                        @if (!string.IsNullOrWhiteSpace(Model.DeliveryAddress))
+                        {
+                            <div class="col-12">
+                                <div class="detail-label">Địa chỉ giao hàng</div>
+                                <div class="detail-value">@Model.DeliveryAddress</div>
                             </div>
-                        </div>
+                        }
                     </div>
                 </div>
 
                 <div class="detail-card">
-                    <h5 class="fw-bold mb-4">
+                    <h4 class="typography-heading-md mb-3 pb-2 border-bottom">
                         Sản phẩm trong đơn hàng
-                    </h5>
+                    </h4>
 
                     <div class="table-responsive">
                         <table class="detail-table">
                             <thead>
                                 <tr>
-                                    <th>Sản phẩm ID</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Tùy chọn</th>
                                     <th>Số lượng</th>
                                     <th>Đơn giá</th>
                                     <th>Thành tiền</th>
@@ -190,10 +196,20 @@
                                 @foreach (var item in Model.OrderItems)
                                 {
                                     <tr>
-                                        <td>@item.ProductId</td>
+                                        <td>
+                                            <strong>@item.ProductName</strong>
+                                            <span class="badge bg-danger ms-1">Size @item.SizeCode</span>
+                                        </td>
+                                        <td class="small text-muted">
+                                            Đường @(item.SugarLevel)% | Đá @(item.IceLevel)%
+                                            @if (!string.IsNullOrWhiteSpace(item.Note))
+                                            {
+                                                <div><em>"@item.Note"</em></div>
+                                            }
+                                        </td>
                                         <td>@item.Quantity</td>
                                         <td>@item.UnitPrice.ToString("N0") đ</td>
-                                    <td>@((item.Quantity * item.UnitPrice).ToString("N0")) đ</td>
+                                        <td class="fw-bold text-danger">@((item.Quantity * item.UnitPrice).ToString("N0")) đ</td>
                                     </tr>
                                 }
                             </tbody>
@@ -201,9 +217,9 @@
                     </div>
 
                     <div class="text-end mt-3">
-                        <h4 class="fw-bold">
+                        <h4 class="typography-heading-md text-danger">
                             Tổng cộng:
-                           @($"{Model.TotalAmount:N0}") đ
+                            @($"{(Model.TotalAmount ?? (Model.Subtotal - Model.DiscountAmount + Model.DeliveryFee)):N0}") đ
                         </h4>
                     </div>
                 </div>
@@ -213,13 +229,13 @@
             <div class="col-lg-4">
 
                 <div class="detail-card">
-                    <h5 class="fw-bold mb-3">
+                    <h4 class="typography-heading-md mb-3 pb-2 border-bottom">
                         Xử lý đơn hàng
-                    </h5>
+                    </h4>
 
                     <p class="text-muted">
                         Trạng thái hiện tại:
-                        <strong>@statusText</strong>
+                        <strong class="text-dark">@statusText</strong>
                     </p>
 
                     @if (Model.OrderStatus == "PENDING")
@@ -232,7 +248,7 @@
 
                             <button type="submit"
                                     class="btn btn-primary action-btn w-100">
-                                Xác nhận đơn hàng
+                                <i class="bi bi-check2-circle me-1"></i> Xác nhận đơn hàng
                             </button>
                         </form>
                     }
@@ -246,8 +262,8 @@
                             @Html.AntiForgeryToken()
 
                             <button type="submit"
-                                    class="btn btn-warning action-btn w-100">
-                                Bắt đầu pha chế
+                                    class="btn btn-cta-primary action-btn w-100">
+                                <i class="bi bi-cup-hot me-1"></i> Bắt đầu pha chế
                             </button>
                         </form>
                     }
@@ -261,8 +277,8 @@
                             @Html.AntiForgeryToken()
 
                             <button type="submit"
-                                    class="btn btn-success action-btn w-100">
-                                Đánh dấu Ready
+                                    class="btn btn-primary action-btn w-100">
+                                <i class="bi bi-bell-fill me-1"></i> Đánh dấu Đã sẵn sàng
                             </button>
                         </form>
                     }
@@ -277,9 +293,9 @@
                             @Html.AntiForgeryToken()
 
                             <button type="submit"
-                                    class="btn btn-success action-btn w-100"
+                                    class="btn btn-primary action-btn w-100"
                                     onclick="return confirm('Xác nhận khách đã nhận hàng?')">
-                                Xác nhận khách đã nhận
+                                <i class="bi bi-bag-check-fill me-1"></i> Xác nhận khách đã nhận
                             </button>
                         </form>
                     }
@@ -290,15 +306,15 @@
                         <a asp-controller="Staff"
                            asp-action="AssignShipper"
                            asp-route-id="@Model.OrderId"
-                           class="btn btn-primary action-btn w-100">
-                            Phân công Shipper
+                           class="btn btn-cta-primary action-btn w-100">
+                            <i class="bi bi-bicycle me-1"></i> Phân công Shipper
                         </a>
                     }
 
                     @if (Model.OrderStatus == "COMPLETED")
                     {
-                        <div class="alert alert-success mb-0">
-                            Đơn hàng đã hoàn thành.
+                        <div class="alert alert-success mb-0" style="border-radius: var(--rounded-md);">
+                            <i class="bi bi-check-circle-fill me-1"></i> Đơn hàng đã hoàn thành.
                         </div>
                     }
 
@@ -308,20 +324,19 @@
                        asp-action="History"
                        asp-route-id="@Model.OrderId"
                        class="btn btn-outline-secondary w-100">
-                        Xem lịch sử trạng thái
+                        <i class="bi bi-clock-history me-1"></i> Xem lịch sử trạng thái
                     </a>
                 </div>
 
                 <div class="detail-card">
-                    <h5 class="fw-bold mb-3">Quy trình xử lý</h5>
+                    <h4 class="typography-heading-md mb-3 pb-2 border-bottom">Quy trình xử lý</h4>
 
-                    <div class="small text-muted"
-                         style="line-height:2.2">
-                        1. PENDING - Chờ xác nhận<br />
-                        2. CONFIRMED - Đã xác nhận<br />
-                        3. PREPARING - Đang pha chế<br />
-                        4. READY - Đã sẵn sàng<br />
-                        5. COMPLETED - Hoàn thành
+                    <div class="typography-body-xs text-muted" style="line-height: 2.2;">
+                        1. <strong>PENDING</strong> - Chờ xác nhận<br />
+                        2. <strong>CONFIRMED</strong> - Đã xác nhận<br />
+                        3. <strong>PREPARING</strong> - Đang pha chế<br />
+                        4. <strong>READY</strong> - Đã sẵn sàng<br />
+                        5. <strong>COMPLETED</strong> - Hoàn thành
                     </div>
                 </div>
 

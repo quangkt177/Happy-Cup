@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Models.Order>
+@model IEnumerable<Models.Order>
 
 @{
     ViewData["Title"] = "Quản lý đơn hàng - Staff";
@@ -13,42 +13,40 @@
 
 <style>
     .staff-page {
-        background: #f6f8fb;
+        background-color: var(--color-neutral-1);
         min-height: 80vh;
-        padding: 30px 0;
+        padding: var(--spacing-lg) 0;
     }
 
     .staff-heading {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 15px;
-        margin-bottom: 25px;
+        gap: var(--spacing-md);
+        margin-bottom: var(--spacing-lg);
     }
 
-        .staff-heading h2 {
-            font-weight: 800;
-            color: #263238;
-            margin-bottom: 5px;
-        }
-
     .staff-card {
-        background: white;
-        padding: 22px;
-        border-radius: 14px;
-        box-shadow: 0 4px 18px rgba(0,0,0,.05);
-        margin-bottom: 22px;
+        background-color: var(--color-surface);
+        padding: var(--spacing-md);
+        border-radius: var(--rounded-md);
+        border: var(--border-thin) solid var(--color-hairline);
+        box-shadow: none;
+        margin-bottom: var(--spacing-lg);
     }
 
     .stat-number {
-        font-size: 30px;
-        font-weight: 800;
-        color: #263238;
+        font-size: 22.4px;
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--color-accent-1);
     }
 
     .stat-label {
-        color: #718096;
+        color: var(--text-secondary);
         font-size: 14px;
+        font-weight: 700;
+        line-height: 1.5;
     }
 
     .staff-table {
@@ -56,114 +54,123 @@
         border-collapse: collapse;
     }
 
-        .staff-table th {
-            background: #f8fafc;
-            color: #64748b;
-            padding: 15px;
-            font-size: 13px;
-            text-align: left;
-        }
-
-        .staff-table td {
-            padding: 15px;
-            border-bottom: 1px solid #edf2f7;
-            vertical-align: middle;
-        }
-
-    .status-pill {
-        display: inline-block;
-        padding: 6px 11px;
-        border-radius: 30px;
+    .staff-table th {
+        background-color: var(--color-neutral-1);
+        color: var(--color-canvas);
+        padding: var(--spacing-sm) var(--spacing-md);
         font-size: 12px;
         font-weight: 700;
-        background: #edf2f7;
-        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        text-align: left;
+        border-bottom: var(--border-thin) solid var(--color-hairline);
+    }
+
+    .staff-table td {
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-bottom: var(--border-thin) solid var(--color-hairline);
+        vertical-align: middle;
+        font-size: 15px;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: var(--rounded-full);
+        font-size: 12px;
+        font-weight: 700;
+        background-color: var(--color-neutral-1);
+        color: var(--color-canvas);
+        border: var(--border-thin) solid var(--color-hairline);
     }
 
     .status-PENDING {
-        background: #fff4d6;
-        color: #a16207;
+        background-color: #FFF4D6;
+        color: #A16207;
     }
 
     .status-CONFIRMED {
-        background: #dbeafe;
-        color: #1d4ed8;
+        background-color: #DBEAFE;
+        color: var(--color-primary);
     }
 
     .status-PREPARING {
-        background: #ffedd5;
-        color: #c2410c;
+        background-color: #FFEDD5;
+        color: #C2410C;
     }
 
     .status-READY_FOR_PICKUP,
     .status-READY_FOR_DELIVERY {
-        background: #dcfce7;
-        color: #15803d;
+        background-color: #DCFCE7;
+        color: #15803D;
     }
 
     .status-COMPLETED {
-        background: #d1fae5;
+        background-color: #D1FAE5;
         color: #047857;
     }
 
     .status-DELIVERY_FAILED {
-        background: #fee2e2;
-        color: #b91c1c;
+        background-color: #FEE2E2;
+        color: var(--color-accent-1);
     }
 
     .staff-search {
-        max-width: 320px;
+        min-width: 240px;
     }
 
     .staff-empty {
         text-align: center;
-        padding: 40px;
-        color: #94a3b8;
+        padding: var(--spacing-xl);
+        color: var(--text-secondary);
     }
 </style>
 
 <div class="staff-page">
-    <div class="container">
+    <div class="ez-container">
 
         <div class="staff-heading">
             <div>
-                <h2>Quản lý đơn hàng</h2>
+                <h2 class="typography-heading-lg text-uppercase mb-1">
+                    <i class="bi bi-clipboard-check text-danger me-2"></i>Quản lý đơn hàng - Quầy Staff
+                </h2>
                 <p class="text-muted mb-0">
-                    Happy Cup - Staff Dashboard
+                    EZ COFFEE - Theo dõi và xử lý đơn hàng trực tiếp
                 </p>
             </div>
 
             <a asp-controller="Staff"
                asp-action="Index"
-               class="btn btn-outline-primary">
-                Làm mới
+               class="link-sm">
+                <i class="bi bi-arrow-clockwise me-1"></i> Làm mới
             </a>
         </div>
 
-        <div class="row">
-            <div class="col-md-3">
-                <div class="staff-card">
+        <div class="row g-3">
+            <div class="col-md-3 col-6">
+                <div class="staff-card mb-3">
                     <div class="stat-number">@orders.Count</div>
                     <div class="stat-label">Tổng đơn hàng</div>
                 </div>
             </div>
 
-            <div class="col-md-3">
-                <div class="staff-card">
+            <div class="col-md-3 col-6">
+                <div class="staff-card mb-3">
                     <div class="stat-number">@pendingCount</div>
                     <div class="stat-label">Đơn chờ xác nhận</div>
                 </div>
             </div>
 
-            <div class="col-md-3">
-                <div class="staff-card">
+            <div class="col-md-3 col-6">
+                <div class="staff-card mb-3">
                     <div class="stat-number">@preparingCount</div>
                     <div class="stat-label">Đang pha chế</div>
                 </div>
             </div>
 
-            <div class="col-md-3">
-                <div class="staff-card">
+            <div class="col-md-3 col-6">
+                <div class="staff-card mb-3">
                     <div class="stat-number">@readyCount</div>
                     <div class="stat-label">Đã sẵn sàng</div>
                 </div>
@@ -172,9 +179,8 @@
 
         <div class="staff-card">
 
-            <div class="d-flex justify-content-between
-                align-items-center flex-wrap gap-3 mb-3">
-                <h5 class="fw-bold mb-0">Danh sách đơn hàng</h5>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <h4 class="typography-heading-md mb-0">Danh sách đơn hàng</h4>
 
                 <div class="d-flex gap-2 flex-wrap">
                     <input id="orderSearch"
@@ -183,7 +189,7 @@
 
                     <select id="statusFilter"
                             class="form-select"
-                            style="width:190px">
+                            style="width: 210px;">
                         <option value="">Tất cả trạng thái</option>
                         <option value="PENDING">Chờ xác nhận</option>
                         <option value="CONFIRMED">Đã xác nhận</option>
@@ -203,6 +209,7 @@
                     <thead>
                         <tr>
                             <th>Mã đơn</th>
+                            <th>Khách hàng</th>
                             <th>Loại đơn</th>
                             <th>Ngày tạo</th>
                             <th>Tổng tiền</th>
@@ -235,6 +242,10 @@
                                     <strong>@order.OrderCode</strong>
                                 </td>
                                 <td>
+                                    <div class="fw-semibold">@order.CustomerName</div>
+                                    <div class="typography-caption-md text-muted">@order.CustomerPhone</div>
+                                </td>
+                                <td>
                                     @(order.OrderType == "PICKUP"
                                         ? "Take Away"
                                         : "Delivery")
@@ -242,8 +253,8 @@
                                 <td>
                                     @order.CreatedAt.ToString("dd/MM/yyyy HH:mm")
                                 </td>
-                                <td>
-                                    @($"{order.TotalAmount:N0}") đ
+                                <td class="text-danger fw-bold">
+                                    @($"{(order.TotalAmount ?? (order.Subtotal - order.DiscountAmount + order.DeliveryFee)):N0}") đ
                                 </td>
                                 <td>@order.PaymentStatus</td>
                                 <td>
@@ -255,7 +266,7 @@
                                     <a asp-controller="Staff"
                                        asp-action="Details"
                                        asp-route-id="@order.OrderId"
-                                       class="btn btn-sm btn-primary">
+                                       class="btn btn-primary">
                                         Xem chi tiết
                                     </a>
                                 </td>
@@ -268,6 +279,7 @@
             @if (!orders.Any())
             {
                 <div class="staff-empty">
+                    <i class="bi bi-inbox display-6 d-block mb-2"></i>
                     Chưa có đơn hàng nào trong hệ thống.
                 </div>
             }

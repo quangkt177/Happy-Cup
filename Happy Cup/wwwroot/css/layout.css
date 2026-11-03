@@ -11,7 +11,8 @@
     border-bottom: var(--border-thin) solid var(--color-hairline); /* 1px solid #EBEBEB */
     padding: var(--spacing-md) 0;             /* 16px vertical */
     position: relative;
-    z-index: var(--z-very-high);
+    /* Keep account dropdowns above the sticky navigation. */
+    z-index: var(--z-high-sticky);
 }
 
 .site-header .header-inner {

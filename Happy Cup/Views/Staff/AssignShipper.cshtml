@@ -1,0 +1,79 @@
+@model List<Models.User>
+@{
+    ViewData["Title"] = "Phân công Shipper - Staff";
+    var order = ViewBag.Order as Models.Order;
+}
+
+<div class="py-4" style="background-color: var(--color-neutral-1); min-height: 80vh;">
+    <div class="ez-container">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h2 class="typography-heading-lg text-uppercase mb-1">
+                    <i class="bi bi-bicycle text-danger me-2"></i>Phân Công Shipper Giao Hàng
+                </h2>
+                <p class="text-muted mb-0">
+                    Đơn hàng: <strong>@(order?.OrderCode ?? "")</strong> - Khách nhận: @(order?.CustomerName ?? "")
+                </p>
+            </div>
+
+            @if (order != null)
+            {
+                <a asp-controller="Staff" asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Quay lại chi tiết đơn
+                </a>
+            }
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-12">
+                <div class="card p-4">
+                    <h4 class="typography-heading-md mb-3 pb-2 border-bottom">
+                        Chọn nhân viên giao hàng (Shipper) đang hoạt động
+                    </h4>
+
+                    @if (order != null && Model != null && Model.Any())
+                    {
+                        <form asp-controller="Staff" asp-action="AssignShipper" asp-route-id="@order.OrderId" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-4">
+                                <label class="form-label typography-body-sm mb-2">Danh sách Shipper khả dụng:</label>
+                                <select name="shipperId" class="form-select" required>
+                                    <option value="">-- Chọn Shipper giao đơn này --</option>
+                                    @foreach (var shipper in Model)
+                                    {
+                                        <option value="@shipper.UserId">
+                                            @shipper.FullName - SĐT: @(shipper.Phone ?? "Chưa cập nhật") (@shipper.Email)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2">
+                                <a asp-controller="Staff" asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-outline-secondary">
+                                    Hủy
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check2-circle me-1"></i> Xác Nhận Phân Công
+                                </button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-person-x display-6 d-block mb-2"></i>
+                            <p>Hiện chưa có tài khoản Shipper nào đang hoạt động trong hệ thống.</p>
+                            @if (order != null)
+                            {
+                                <a asp-controller="Staff" asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-primary">
+                                    Quay lại đơn hàng
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

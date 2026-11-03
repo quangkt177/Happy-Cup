@@ -45,7 +45,7 @@
                asp-route-search="@searchKeyword" 
                asp-route-sort="@currentSort" 
                class="btn btn-sm @(!selectedCatId.HasValue ? "btn-danger fw-bold" : "btn-outline-secondary") rounded-pill px-3 py-2">
-                Tất cả (@Model.Count)
+                Tất cả (@ViewBag.AllProductCount)
             </a>
             @foreach (var cat in categories)
             {

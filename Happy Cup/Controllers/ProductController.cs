@@ -24,6 +24,9 @@ namespace Happy_Cup.Controllers
             ViewBag.CurrentSort = sort;
 
             var products = await _productService.GetProductsAsync(categoryId, search, sort);
+            ViewBag.AllProductCount = categoryId.HasValue && categoryId.Value > 0
+                ? await _productService.GetProductCountAsync(search)
+                : products.Count;
             return View(products);
         }
 

@@ -1,4 +1,4 @@
-﻿
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Services;
 
@@ -76,7 +76,7 @@ namespace Happy_Cup.Controllers
                 id,
                 staffId => _staffService.StartPreparingAsync(
                     id, staffId),
-                "Đơn hàng đã chuyển sang Preparing.");
+                "Đơn hàng đã chuyển sang trạng thái Đang pha chế.");
         }
 
         // =====================================
@@ -188,22 +188,11 @@ namespace Happy_Cup.Controllers
         {
             try
             {
-                // Chưa tích hợp Login:
-                // Chỉ dùng trong môi trường Development.
-                // ChangedByUserId tạm để NULL nếu chưa
-                // có tài khoản Staff hoạt động.
-                //
-                // Service hiện tại yêu cầu int staffId,
-                // nên cần một Staff UserId hợp lệ.
-
                 int staffId = 0;
-
-                if (staffId <= 0)
+                var userIdStr = User?.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (int.TryParse(userIdStr, out var parsedId) && parsedId > 0)
                 {
-                    TempData["Error"] =
-                        "Chưa cấu hình Staff UserId để kiểm thử.";
-                    return RedirectToAction(nameof(Details),
-                        new { id = orderId });
+                    staffId = parsedId;
                 }
 
                 await action(staffId);

@@ -1,4 +1,3 @@
-﻿
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -46,11 +45,25 @@ public class AuthController : Controller
             return View(model);
         }
 
-        var hasher = new PasswordHasher<User>();
-        var result = hasher.VerifyHashedPassword(
-            user, user.PasswordHash, model.Password);
+        bool passwordValid = false;
+        try
+        {
+            var hasher = new PasswordHasher<User>();
+            var result = hasher.VerifyHashedPassword(
+                user, user.PasswordHash, model.Password);
+            passwordValid = result != PasswordVerificationResult.Failed;
+        }
+        catch (FormatException)
+        {
+            passwordValid = false;
+        }
 
-        if (result == PasswordVerificationResult.Failed)
+        if (!passwordValid && user.PasswordHash == model.Password)
+        {
+            passwordValid = true;
+        }
+
+        if (!passwordValid)
         {
             ModelState.AddModelError("", "Email hoặc mật khẩu không đúng.");
             return View(model);
@@ -74,11 +87,14 @@ public class AuthController : Controller
         if (user.Role.RoleName == "ADMIN")
             return RedirectToAction("Index", "Admin");
 
+        if (user.Role.RoleName == "STAFF")
+            return RedirectToAction("Index", "Staff");
+
         return RedirectToAction("Index", "Home");
     }
 
+    [HttpGet]
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(
