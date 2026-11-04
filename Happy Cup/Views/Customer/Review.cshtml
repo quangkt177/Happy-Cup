@@ -1,0 +1,50 @@
+﻿@model Services.ViewModels.ReviewViewModel
+
+@{
+    ViewData["Title"] = "Đánh giá sản phẩm";
+}
+
+<div class="container py-5">
+
+    <h2>Đánh giá sản phẩm</h2>
+
+    <h5>@ViewBag.ProductName</h5>
+
+    <form asp-action="Review" method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="OrderItemId" />
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label>Đánh giá số sao</label>
+
+            <select asp-for="Rating" class="form-select">
+                <option value="5">5 sao - Rất tốt</option>
+                <option value="4">4 sao - Tốt</option>
+                <option value="3">3 sao - Bình thường</option>
+                <option value="2">2 sao - Không tốt</option>
+                <option value="1">1 sao - Rất tệ</option>
+            </select>
+
+            <span asp-validation-for="Rating" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>Nhận xét</label>
+            <textarea asp-for="Comment"
+                      class="form-control"
+                      rows="4"
+                      placeholder="Nhập nhận xét của bạn..."></textarea>
+        </div>
+
+        <button class="btn btn-primary">Gửi đánh giá</button>
+
+        <a asp-action="Orders" class="btn btn-secondary">
+            Quay lại
+        </a>
+
+    </form>
+</div>

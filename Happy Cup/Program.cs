@@ -1,5 +1,7 @@
+
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+
 using Repositories;
 using Services;
 
@@ -20,13 +22,18 @@ namespace Happy_Cup
                     builder.Configuration.GetConnectionString(
                         "DefaultConnectionString")));
 
+            builder.Services.AddHttpContextAccessor();
+
+            // Business Services
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<ICartService, CartService>();
+
             // Repository & Service
             builder.Services.AddScoped<IAdminRepository, AdminRepository>();
             builder.Services.AddScoped<IAdminService, AdminService>();
+
             builder.Services.AddScoped<IStaffRepository, StaffRepository>();
             builder.Services.AddScoped<IStaffService, StaffService>();
-            builder.Services.AddScoped<IProductService, ProductService>();
-            builder.Services.AddScoped<ICartService, CartService>();
 
             // Authentication Cookie
             builder.Services
@@ -38,6 +45,7 @@ namespace Happy_Cup
                     options.AccessDeniedPath = "/Auth/Login";
                     options.ExpireTimeSpan = TimeSpan.FromHours(8);
                     options.SlidingExpiration = true;
+
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy =
                         CookieSecurePolicy.SameAsRequest;
@@ -46,8 +54,6 @@ namespace Happy_Cup
             builder.Services.AddAuthorization();
 
             // Session
-            builder.Services.AddHttpContextAccessor();
-
             builder.Services.AddSession(options =>
             {
                 options.IdleTimeout = TimeSpan.FromMinutes(60);
@@ -76,10 +82,10 @@ namespace Happy_Cup
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // Attribute routes for Admin & Staff controllers
+            // Attribute routes
             app.MapControllers();
 
-            // Default Route: Home
+            // Default Route
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");

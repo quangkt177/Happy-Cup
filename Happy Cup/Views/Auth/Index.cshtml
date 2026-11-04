@@ -1,0 +1,121 @@
+﻿@model Services.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Đăng ký";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đăng ký - Happy Cup</title>
+
+    <style>
+            body {
+                margin: 0;
+                font-family: Arial;
+                background: linear-gradient(135deg, #fff0dd, #f8cba6);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+            }
+
+            .register-box {
+                background: white;
+                padding: 35px;
+                border-radius: 18px;
+                width: 400px;
+                max-width: 90%;
+                box-shadow: 0 12px 35px #0002;
+            }
+
+            h1 {
+                text-align: center;
+                color: #9c552b;
+            }
+
+            label {
+                display: block;
+                margin-top: 15px;
+                margin-bottom: 6px;
+                font-weight: bold;
+            }
+
+            input {
+                width: 100%;
+                padding: 12px;
+                box-sizing: border-box;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+            }
+
+            button {
+                width: 100%;
+                padding: 13px;
+                background: #9c552b;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                margin-top: 22px;
+                cursor: pointer;
+            }
+
+            .error {
+                color: red;
+                font-size: 13px;
+            }
+
+            a {
+                color: #9c552b;
+            }
+    </style>
+</head>
+
+<body>
+    <div class="register-box">
+
+        <h1>☕ Happy Cup</h1>
+        <p style="text-align:center">Tạo tài khoản mới</p>
+
+        <form asp-controller="Auth" asp-action="Register" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="error"></div>
+
+            <label>Họ và tên</label>
+            <input asp-for="FullName" />
+            <span asp-validation-for="FullName" class="error"></span>
+
+            <label>Email</label>
+            <input asp-for="Email" />
+            <span asp-validation-for="Email" class="error"></span>
+
+            <label>Số điện thoại</label>
+            <input asp-for="Phone" />
+            <span asp-validation-for="Phone" class="error"></span>
+
+            <label>Mật khẩu</label>
+            <input asp-for="Password" type="password" />
+            <span asp-validation-for="Password" class="error"></span>
+
+            <label>Xác nhận mật khẩu</label>
+            <input asp-for="ConfirmPassword" type="password" />
+            <span asp-validation-for="ConfirmPassword" class="error"></span>
+
+            <button type="submit">Đăng ký</button>
+
+        </form>
+
+        <p style="text-align:center">
+            Đã có tài khoản?
+            <a asp-controller="Auth" asp-action="Login">Đăng nhập</a>
+        </p>
+
+    </div>
+
+</body>
+</html>

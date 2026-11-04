@@ -1,0 +1,87 @@
+﻿@model IEnumerable<Models.Order>
+
+@{
+    ViewData["Title"] = "Lịch sử mua hàng";
+}
+
+<div class="container py-5">
+
+    <h2>Lịch sử đơn hàng</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Bạn chưa có đơn hàng nào.
+        </div>
+    }
+
+    @foreach (var order in Model)
+    {
+        <div class="card mb-4">
+
+            <div class="card-header d-flex justify-content-between">
+                <strong>Đơn hàng: @order.OrderCode</strong>
+                <span>@order.OrderStatus</span>
+            </div>
+
+            <div class="card-body">
+
+                <p>Ngày đặt: @order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+
+                <p>
+                    Tổng tiền:
+                    <strong>
+                        @order.TotalAmount?.ToString("N0") VNĐ
+                    </strong>
+                </p>
+
+                <hr />
+
+                @foreach (var item in order.OrderItems)
+                {
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <div>
+                            <strong>@item.ProductName</strong>
+                            <p class="mb-1">
+                                Size: @item.SizeCode |
+                                Số lượng: @item.Quantity
+                            </p>
+                        </div>
+
+                        <div>
+                            @if (item.Review == null &&
+                                order.OrderStatus == "COMPLETED")
+                            {
+                                <a asp-action="Review"
+                                   asp-route-orderItemId="@item.OrderItemId"
+                                   class="btn btn-warning btn-sm">
+                                    Đánh giá
+                                </a>
+                            }
+                            else if (item.Review != null)
+                            {
+                                <span class="text-success">
+                                    Đã đánh giá (@item.Review.Rating/5 sao)
+                                </span>
+                            }
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+    }
+
+</div>

@@ -15,14 +15,8 @@
 
     <!-- Bootstrap 5 CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
-    <!-- Design System CSS Files -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
-
-    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/Happy_Cup.styles.css" asp-append-version="true" />
 </head>
 <body>
     <!-- 1. Header (Logo, Search, Hotline, User, Cart) -->
@@ -43,18 +37,6 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            fetch('/Cart/Count')
-                .then(r => r.json())
-                .then(data => {
-                    document.querySelectorAll('.cart-badge').forEach(el => {
-                        el.textContent = data.count || 0;
-                    });
-                })
-                .catch(e => console.debug('Cart count error:', e));
-        });
-    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

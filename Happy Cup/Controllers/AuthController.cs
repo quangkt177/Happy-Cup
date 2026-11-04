@@ -13,12 +13,88 @@ namespace Happy_Cup.Controllers;
 public class AuthController : Controller
 {
     private readonly CoffeeGoDbContext _context;
+    private readonly PasswordHasher<User> _hasher;
 
     public AuthController(CoffeeGoDbContext context)
     {
         _context = context;
+        _hasher = new PasswordHasher<User>();
     }
 
+    // GET: Register
+    [HttpGet]
+    public IActionResult Register()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Index", "Home");
+
+        return View(new RegisterViewModel());
+    }
+
+    // POST: Register
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(RegisterViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        string email = model.Email.Trim().ToLower();
+
+        var emailExists = await _context.Users
+            .AnyAsync(u => u.Email.ToLower() == email);
+
+        if (emailExists)
+        {
+            ModelState.AddModelError("Email", "Email đã được sử dụng.");
+            return View(model);
+        }
+
+        if (!string.IsNullOrWhiteSpace(model.Phone))
+        {
+            var phoneExists = await _context.Users
+                .AnyAsync(u => u.Phone == model.Phone);
+
+            if (phoneExists)
+            {
+                ModelState.AddModelError("Phone", "Số điện thoại đã được sử dụng.");
+                return View(model);
+            }
+        }
+
+        var customerRole = await _context.Roles
+            .FirstOrDefaultAsync(r => r.RoleName == "CUSTOMER");
+
+        if (customerRole == null)
+        {
+            ModelState.AddModelError("", "Chưa cấu hình quyền CUSTOMER.");
+            return View(model);
+        }
+
+        var user = new User
+        {
+            FullName = model.FullName.Trim(),
+            Email = email,
+            Phone = string.IsNullOrWhiteSpace(model.Phone)
+    ? null
+    : model.Phone.Trim(),
+            RoleId = customerRole.RoleId,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        user.PasswordHash = _hasher.HashPassword(
+            user, model.Password);
+
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Đăng ký thành công. Vui lòng đăng nhập.";
+
+        return RedirectToAction("Login");
+    }
+
+    // GET: Login
     [HttpGet]
     public IActionResult Login()
     {
@@ -28,16 +104,20 @@ public class AuthController : Controller
         return View(new LoginViewModel());
     }
 
+    // POST: Login
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(LoginViewModel model)
+    public async Task<IActionResult> Login(
+        LoginViewModel model, string? returnUrl)
     {
         if (!ModelState.IsValid)
             return View(model);
 
+        string email = model.Email.Trim().ToLower();
+
         var user = await _context.Users
             .Include(u => u.Role)
-            .FirstOrDefaultAsync(u => u.Email == model.Email);
+            .FirstOrDefaultAsync(u => u.Email == email);
 
         if (user == null || !user.IsActive)
         {
@@ -45,18 +125,8 @@ public class AuthController : Controller
             return View(model);
         }
 
-        bool passwordValid = false;
-        try
-        {
-            var hasher = new PasswordHasher<User>();
-            var result = hasher.VerifyHashedPassword(
-                user, user.PasswordHash, model.Password);
-            passwordValid = result != PasswordVerificationResult.Failed;
-        }
-        catch (FormatException)
-        {
-            passwordValid = false;
-        }
+        var result = _hasher.VerifyHashedPassword(
+            user, user.PasswordHash, model.Password);
 
         if (!passwordValid && user.PasswordHash == model.Password)
         {
@@ -69,6 +139,15 @@ public class AuthController : Controller
             return View(model);
         }
 
+        // Update password hash when rehash is required
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.PasswordHash = _hasher.HashPassword(
+                user, model.Password);
+
+            await _context.SaveChangesAsync();
+        }
+
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
@@ -78,22 +157,42 @@ public class AuthController : Controller
         };
 
         var identity = new ClaimsIdentity(
-            claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            claims,
+            CookieAuthenticationDefaults.AuthenticationScheme);
 
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity));
 
-        if (user.Role.RoleName == "ADMIN")
-            return RedirectToAction("Index", "Admin");
+        // Redirect to local return URL if available
+        if (!string.IsNullOrEmpty(returnUrl) &&
+            Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl);
+        }
 
-        if (user.Role.RoleName == "STAFF")
-            return RedirectToAction("Index", "Staff");
+        // Redirect based on role
+        switch (user.Role.RoleName)
+        {
+            case "ADMIN":
+                return RedirectToAction("Index", "Admin");
 
-        return RedirectToAction("Index", "Home");
+            case "STAFF":
+                return RedirectToAction("Index", "Staff");
+
+            case "SHIPPER":
+                return RedirectToAction("Index", "Shipper");
+
+            case "CUSTOMER":
+                return RedirectToAction("Index", "Home");
+
+            default:
+                return RedirectToAction("Index", "Home");
+        }
     }
 
-    [HttpGet]
+
+    // POST: Logout
     [HttpPost]
     public async Task<IActionResult> Logout()
     {

@@ -1,0 +1,84 @@
+﻿@model IEnumerable<Models.CustomerAddress>
+
+@{
+    ViewData["Title"] = "Địa chỉ giao hàng";
+}
+
+<div class="container py-5">
+
+    <h2>Địa chỉ giao hàng</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <a asp-action="AddAddress" class="btn btn-primary mb-3">
+        + Thêm địa chỉ
+    </a>
+
+    @foreach (var item in Model)
+    {
+        <div class="card mb-3 p-3">
+
+            <h5>@item.RecipientName</h5>
+
+            <p>Điện thoại: @item.Phone</p>
+
+            <p>
+                Địa chỉ:
+                @item.AddressLine,
+                @item.Ward,
+                @item.City
+            </p>
+
+            @if (item.IsDefault)
+            {
+                <span class="badge bg-success">Mặc định</span>
+            }
+
+            <div class="mt-3">
+
+                <a asp-action="EditAddress"
+                   asp-route-id="@item.AddressId"
+                   class="btn btn-warning">
+                    Sửa
+                </a>
+
+                @if (!item.IsDefault)
+                {
+                    <form asp-action="SetDefaultAddress"
+                          method="post"
+                          style="display:inline">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="id"
+                               value="@item.AddressId" />
+
+                        <button class="btn btn-success">
+                            Đặt mặc định
+                        </button>
+                    </form>
+                }
+
+                <form asp-action="DeleteAddress"
+                      method="post"
+                      style="display:inline"
+                      onsubmit="return confirm('Bạn có chắc muốn xóa?')">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id"
+                           value="@item.AddressId" />
+
+                    <button class="btn btn-danger">
+                        Xóa
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    }
+
+</div>
