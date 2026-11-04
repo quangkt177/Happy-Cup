@@ -50,10 +50,14 @@ public class AuthController : Controller
             return View(model);
         }
 
-        if (!string.IsNullOrWhiteSpace(model.Phone))
+        string? phone = string.IsNullOrWhiteSpace(model.Phone)
+            ? null
+            : model.Phone.Trim();
+
+        if (phone != null)
         {
             var phoneExists = await _context.Users
-                .AnyAsync(u => u.Phone == model.Phone);
+                .AnyAsync(u => u.Phone == phone);
 
             if (phoneExists)
             {
@@ -75,9 +79,7 @@ public class AuthController : Controller
         {
             FullName = model.FullName.Trim(),
             Email = email,
-            Phone = string.IsNullOrWhiteSpace(model.Phone)
-    ? null
-    : model.Phone.Trim(),
+            Phone = phone,
             RoleId = customerRole.RoleId,
             IsActive = true,
             CreatedAt = DateTime.UtcNow
@@ -125,12 +127,35 @@ public class AuthController : Controller
             return View(model);
         }
 
-        var result = _hasher.VerifyHashedPassword(
-            user, user.PasswordHash, model.Password);
+        // Check password
+        bool passwordValid = false;
 
+        PasswordVerificationResult result =
+            PasswordVerificationResult.Failed;
+
+        try
+        {
+            result = _hasher.VerifyHashedPassword(
+                user, user.PasswordHash, model.Password);
+
+            passwordValid =
+                result != PasswordVerificationResult.Failed;
+        }
+        catch (FormatException)
+        {
+            passwordValid = false;
+        }
+
+        // Support old plain-text passwords
         if (!passwordValid && user.PasswordHash == model.Password)
         {
             passwordValid = true;
+
+            // Convert old password to hash
+            user.PasswordHash = _hasher.HashPassword(
+                user, model.Password);
+
+            await _context.SaveChangesAsync();
         }
 
         if (!passwordValid)
@@ -148,6 +173,7 @@ public class AuthController : Controller
             await _context.SaveChangesAsync();
         }
 
+        // Create user claims
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
@@ -164,7 +190,7 @@ public class AuthController : Controller
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity));
 
-        // Redirect to local return URL if available
+        // Redirect to local return URL
         if (!string.IsNullOrEmpty(returnUrl) &&
             Url.IsLocalUrl(returnUrl))
         {
@@ -191,9 +217,9 @@ public class AuthController : Controller
         }
     }
 
-
     // POST: Logout
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(
