@@ -1,0 +1,62 @@
+﻿@model Services.ViewModels.AddressViewModel
+
+@{
+    ViewData["Title"] = "Sửa địa chỉ";
+}
+
+<div class="container py-5">
+
+    <h2>Sửa địa chỉ giao hàng</h2>
+
+    <form asp-action="EditAddress" method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="AddressId" />
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label>Người nhận</label>
+            <input asp-for="RecipientName" class="form-control" />
+            <span asp-validation-for="RecipientName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>Số điện thoại</label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>Địa chỉ cụ thể</label>
+            <input asp-for="AddressLine" class="form-control" />
+            <span asp-validation-for="AddressLine" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>Phường/Xã</label>
+            <input asp-for="Ward" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label>Tỉnh/Thành phố</label>
+            <input asp-for="City" class="form-control" />
+            <span asp-validation-for="City" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsDefault" class="form-check-input" />
+            <label asp-for="IsDefault" class="form-check-label">
+                Đặt làm địa chỉ mặc định
+            </label>
+        </div>
+
+        <button class="btn btn-primary">Cập nhật</button>
+
+        <a asp-action="Addresses" class="btn btn-secondary">
+            Quay lại
+        </a>
+
+    </form>
+</div>

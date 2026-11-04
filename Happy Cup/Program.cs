@@ -1,5 +1,4 @@
 
-
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,12 +15,6 @@ namespace Happy_Cup
 
             // MVC
             builder.Services.AddControllersWithViews();
-            builder.Services.AddDbContext<CoffeeGoDbContext>();
-            builder.Services.AddHttpContextAccessor();
-
-            // Business Services
-            builder.Services.AddScoped<IProductService, ProductService>();
-            builder.Services.AddScoped<ICartService, CartService>();
 
             // Database
             builder.Services.AddDbContext<CoffeeGoDbContext>(options =>
@@ -29,11 +22,19 @@ namespace Happy_Cup
                     builder.Configuration.GetConnectionString(
                         "DefaultConnectionString")));
 
+            builder.Services.AddHttpContextAccessor();
+
+            // Business Services
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<ICartService, CartService>();
+
             // Repository & Service
             builder.Services.AddScoped<IAdminRepository, AdminRepository>();
             builder.Services.AddScoped<IAdminService, AdminService>();
+
             builder.Services.AddScoped<IStaffRepository, StaffRepository>();
             builder.Services.AddScoped<IStaffService, StaffService>();
+
             // Authentication Cookie
             builder.Services
                 .AddAuthentication(
@@ -44,6 +45,7 @@ namespace Happy_Cup
                     options.AccessDeniedPath = "/Auth/Login";
                     options.ExpireTimeSpan = TimeSpan.FromHours(8);
                     options.SlidingExpiration = true;
+
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy =
                         CookieSecurePolicy.Always;
@@ -52,8 +54,6 @@ namespace Happy_Cup
             builder.Services.AddAuthorization();
 
             // Session
-            builder.Services.AddHttpContextAccessor();
-
             builder.Services.AddSession(options =>
             {
                 options.IdleTimeout = TimeSpan.FromMinutes(60);
@@ -82,10 +82,10 @@ namespace Happy_Cup
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // Attribute routes for Admin controllers
+            // Attribute routes
             app.MapControllers();
 
-            // Default Route: Login
+            // Default Route
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Auth}/{action=Login}/{id?}");
