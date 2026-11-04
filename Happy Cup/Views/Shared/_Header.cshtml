@@ -42,48 +42,128 @@
                     </div>
                 </div>
 
-                <!-- User Account -->
-                <div class="dropdown">
-                    <button class="header-btn dropdown-toggle" type="button" id="userMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-person-circle btn-icon"></i>
-                        <span>@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Tài khoản")</span>
+<!-- User Account -->
+<div class="dropdown">
+    <button class="header-btn dropdown-toggle"
+            type="button"
+            id="userMenuDropdown"
+            data-bs-toggle="dropdown"
+            aria-expanded="false">
+
+        <i class="bi bi-person-circle btn-icon"></i>
+
+        <span>
+            @(User.Identity?.IsAuthenticated == true
+                ? User.Identity.Name
+                : "Tài khoản")
+        </span>
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end"
+        aria-labelledby="userMenuDropdown"
+        style="border-radius: var(--rounded-md); border: 1px solid var(--color-hairline);">
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <li>
+                <h6 class="dropdown-header text-uppercase">
+                    @User.Identity.Name
+                </h6>
+            </li>
+
+            @if (User.IsInRole("ADMIN"))
+            {
+                <li>
+                    <a class="dropdown-item" href="/Admin">
+                        <i class="bi bi-speedometer2 me-2 text-danger"></i>
+                        Trang Quản Trị
+                    </a>
+                </li>
+            }
+
+            @if (User.IsInRole("STAFF"))
+            {
+                <li>
+                    <a class="dropdown-item"
+                       asp-controller="Staff"
+                       asp-action="Index">
+                        <i class="bi bi-receipt-cutoff me-2 text-primary"></i>
+                        Quản Lý Đơn Hàng
+                    </a>
+                </li>
+            }
+
+            @if (User.IsInRole("SHIPPER"))
+            {
+                <li>
+                    <a class="dropdown-item"
+                       asp-controller="Shipper"
+                       asp-action="Index">
+                        <i class="bi bi-truck me-2 text-primary"></i>
+                        Quản Lý Giao Hàng
+                    </a>
+                </li>
+            }
+
+            @if (User.IsInRole("CUSTOMER"))
+            {
+                <li>
+                    <a class="dropdown-item"
+                       asp-controller="Customer"
+                       asp-action="Profile">
+                        <i class="bi bi-person me-2"></i>
+                        Thông tin tài khoản
+                    </a>
+                </li>
+            }
+
+            <li><hr class="dropdown-divider" /></li>
+
+            <!-- Logout -->
+            <li>
+                <form asp-controller="Auth"
+                      asp-action="Logout"
+                      method="post"
+                      class="px-2">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="dropdown-item text-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i>
+                        Đăng xuất
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuDropdown" style="border-radius: var(--rounded-md); border: 1px solid var(--color-hairline);">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li><h6 class="dropdown-header text-uppercase">@User.Identity.Name</h6></li>
-                            @if (User.IsInRole("ADMIN"))
-                            {
-                                <li><a class="dropdown-item" href="/Admin"><i class="bi bi-speedometer2 me-2 text-danger"></i>Trang Quản Trị (Admin)</a></li>
-                            }
-                            @if (User.IsInRole("STAFF") || User.IsInRole("ADMIN"))
-                            {
-                                <li><a class="dropdown-item" asp-controller="Staff" asp-action="Index"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>Quản Lý Đơn Hàng (Staff)</a></li>
-                            }
-                            <li><hr class="dropdown-divider"></li>
-                            @if (User.Identity?.IsAuthenticated == true)
-                            {
-                                <form asp-controller="Auth" asp-action="Logout" method="post">
-                                    @Html.AntiForgeryToken()
+                </form>
+            </li>
+        }
+        else
+        {
+            <li>
+                <h6 class="dropdown-header text-uppercase">
+                    Tài khoản
+                </h6>
+            </li>
 
-                                    <button type="submit" class="btn btn-outline-danger">
-                                        <i class="bi bi-box-arrow-right"></i>
-                                        Đăng xuất
-                                    </button>
-                                </form>
-                            }
-                        }
-                        else
-                        {
-                            <li><h6 class="dropdown-header text-uppercase">Tài khoản & Quản lý</h6></li>
-                            <li><a class="dropdown-item" asp-controller="Auth" asp-action="Login"><i class="bi bi-box-arrow-in-right me-2 text-danger"></i>Đăng nhập</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" asp-controller="Staff" asp-action="Index"><i class="bi bi-clipboard-check me-2 text-primary"></i>Quầy Staff (Đơn hàng)</a></li>
-                            <li><a class="dropdown-item" href="/Admin"><i class="bi bi-speedometer2 me-2 text-secondary"></i>Quản trị Admin</a></li>
-                        }
-                    </ul>
-                </div>
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="Auth"
+                   asp-action="Login">
+                    <i class="bi bi-box-arrow-in-right me-2 text-danger"></i>
+                    Đăng nhập
+                </a>
+            </li>
 
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="Auth"
+                   asp-action="Register">
+                    <i class="bi bi-person-plus me-2 text-primary"></i>
+                    Đăng ký
+                </a>
+            </li>
+        }
+    </ul>
+</div>
                 <!-- Shopping Cart -->
                 <a asp-controller="Cart" asp-action="Index" class="header-cart" title="Giỏ hàng">
                     <i class="bi bi-cart3 fs-5"></i>
