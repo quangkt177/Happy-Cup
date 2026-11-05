@@ -121,7 +121,7 @@ body {
 
 main {
     flex: 1 0 auto;
-    z-index: var(--z-base);
+    /* z-index removed to prevent modal backdrop bug */
 }
 
 p {
