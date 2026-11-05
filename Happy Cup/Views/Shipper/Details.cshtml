@@ -1,0 +1,475 @@
+﻿@model Models.Delivery
+
+@{
+    ViewData["Title"] = "Chi tiết đơn giao hàng";
+
+    var order = Model.Order;
+
+    string statusText = Model.DeliveryStatus switch
+    {
+        "WAITING" => "Chờ phân công",
+        "ASSIGNED" => "Chờ nhận hàng",
+        "DELIVERING" => "Đang giao hàng",
+        "DELIVERED" => "Đã giao thành công",
+        "FAILED" => "Giao hàng thất bại",
+        _ => Model.DeliveryStatus
+    };
+
+    bool isCOD = order.PaymentMethod == "COD";
+    bool isPaid = order.PaymentStatus == "PAID";
+}
+
+<style>
+    .shipper-detail {
+        background: #f5f7fb;
+        min-height: 85vh;
+        padding: 30px 0;
+    }
+
+    .detail-card {
+        background: white;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        margin-bottom: 20px;
+    }
+
+    .info-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #1e293b;
+        overflow-wrap: anywhere;
+    }
+
+    .action-btn {
+        width: 100%;
+        padding: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .status-label {
+        display: inline-block;
+        padding: 8px 15px;
+        border-radius: 20px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        font-weight: 600;
+    }
+</style>
+
+<div class="shipper-detail">
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between
+            align-items-center mb-4">
+
+            <div>
+                <h2 class="fw-bold">
+                    Chi tiết đơn @order.OrderCode
+                </h2>
+                <p class="text-muted mb-0">
+                    Thông tin và xử lý giao hàng
+                </p>
+            </div>
+
+            <a asp-controller="Shipper"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Quay lại
+            </a>
+        </div>
+
+        <!-- THÔNG BÁO -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        <div class="row g-4">
+
+            <!-- CỘT TRÁI -->
+            <div class="col-lg-8">
+
+                <!-- THÔNG TIN ĐƠN -->
+                <div class="detail-card">
+
+                    <h5 class="fw-bold mb-4">
+                        Thông tin đơn hàng
+                    </h5>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <div class="info-label">Mã đơn hàng</div>
+                            <div class="info-value">
+                                @order.OrderCode
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Loại đơn</div>
+                            <div class="info-value">
+                                @order.OrderType
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Ngày tạo</div>
+                            <div class="info-value">
+                                @order.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Trạng thái giao hàng</div>
+                            <span class="status-label">
+                                @statusText
+                            </span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Thanh toán</div>
+                            <div class="info-value">
+                                @order.PaymentStatus
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Phương thức</div>
+                            <div class="info-value">
+                                @order.PaymentMethod
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- THÔNG TIN KHÁCH HÀNG -->
+                <div class="detail-card">
+
+                    <h5 class="fw-bold mb-4">
+                        Thông tin khách hàng
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="info-label">Tên khách hàng</div>
+                            <div class="info-value">
+                                @order.CustomerName
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Số điện thoại</div>
+                            <div class="info-value">
+                                @order.CustomerPhone
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="info-label">Địa chỉ giao hàng</div>
+                            <div class="info-value">
+                                @order.DeliveryAddress
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Phường / Xã</div>
+                            <div class="info-value">
+                                @order.DeliveryWard
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Tỉnh / Thành phố</div>
+                            <div class="info-value">
+                                @order.DeliveryCity
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="info-label">Ghi chú khách hàng</div>
+                            <div class="info-value">
+                                @(string.IsNullOrWhiteSpace(order.CustomerNote)
+                                    ? "Không có ghi chú"
+                                    : order.CustomerNote)
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- SẢN PHẨM -->
+                <div class="detail-card">
+
+                    <h5 class="fw-bold mb-4">
+                        Đồ uống trong đơn hàng
+                    </h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Size</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn giá</th>
+                                    <th>Thành tiền</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var item in order.OrderItems)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">
+                                                @item.ProductName
+                                            </div>
+
+                                            @if (!string.IsNullOrWhiteSpace(item.Note))
+                                            {
+                                                <small class="text-muted">
+                                                    Ghi chú: @item.Note
+                                                </small>
+                                            }
+                                        </td>
+
+                                        <td>@item.SizeCode</td>
+
+                                        <td>@item.Quantity</td>
+
+                                        <td>
+                                            @item.UnitPrice.ToString("N0") đ
+                                        </td>
+
+                                        <td class="fw-semibold">
+                                            @((item.UnitPrice * item.Quantity).ToString("N0")) đ
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tạm tính</span>
+                        <span>@order.Subtotal.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Giảm giá</span>
+                        <span>@order.DiscountAmount.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phí giao hàng</span>
+                        <span>@order.DeliveryFee.ToString("N0") đ</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between">
+                        <h5 class="fw-bold">Tổng thanh toán</h5>
+                        <h5 class="fw-bold text-primary">
+                            @(order.TotalAmount?.ToString("N0") ?? "0") đ
+                        </h5>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CỘT PHẢI -->
+            <div class="col-lg-4">
+
+                <!-- XỬ LÝ GIAO HÀNG -->
+                <div class="detail-card">
+
+                    <h5 class="fw-bold mb-3">
+                        Xử lý giao hàng
+                    </h5>
+
+                    <p class="text-muted">
+                        Trạng thái:
+                        <strong>@statusText</strong>
+                    </p>
+
+                    @if (Model.DeliveryStatus == "ASSIGNED")
+                    {
+                        <form asp-action="StartDelivery"
+                              asp-controller="Shipper"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="@Model.DeliveryId" />
+
+                            <button type="submit"
+                                    class="btn btn-primary action-btn">
+                                Bắt đầu giao hàng
+                            </button>
+                        </form>
+                    }
+
+                    @if (Model.DeliveryStatus == "DELIVERING")
+                    {
+                        @if (isCOD && !isPaid)
+                        {
+                            <form asp-action="ConfirmCod"
+                                  asp-controller="Shipper"
+                                  method="post"
+                                  onsubmit="return confirm('Bạn xác nhận đã thu đủ tiền COD từ khách hàng?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@Model.DeliveryId" />
+
+                                <button type="submit"
+                                        class="btn btn-warning action-btn">
+                                    Xác nhận đã thu COD
+                                </button>
+                            </form>
+                        }
+
+                        @if (!isCOD || isPaid)
+                        {
+                            <form asp-action="CompleteDelivery"
+                                  asp-controller="Shipper"
+                                  method="post"
+                                  onsubmit="return confirm('Xác nhận giao hàng thành công?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@Model.DeliveryId" />
+
+                                <button type="submit"
+                                        class="btn btn-success action-btn">
+                                    Xác nhận giao thành công
+                                </button>
+                            </form>
+                        }
+
+                        <hr />
+
+                        <form asp-action="FailDelivery"
+                              asp-controller="Shipper"
+                              method="post"
+                              onsubmit="return confirm('Bạn xác nhận giao hàng thất bại?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="@Model.DeliveryId" />
+
+                            <label class="form-label fw-semibold">
+                                Lý do giao thất bại
+                            </label>
+
+                            <textarea name="reason"
+                                      class="form-control mb-2"
+                                      rows="3"
+                                      maxlength="500"
+                                      required
+                                      placeholder="Nhập lý do giao thất bại..."></textarea>
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger action-btn">
+                                Xác nhận giao thất bại
+                            </button>
+                        </form>
+                    }
+
+                    @if (Model.DeliveryStatus == "DELIVERED")
+                    {
+                        <div class="alert alert-success">
+                            Đơn hàng đã được giao thành công.
+                        </div>
+                    }
+
+                    @if (Model.DeliveryStatus == "FAILED")
+                    {
+                        <div class="alert alert-danger">
+                            <strong>Giao hàng thất bại</strong>
+                            <p class="mb-0 mt-2">
+                                @Model.FailureReason
+                            </p>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <a asp-action="History"
+                       asp-controller="Shipper"
+                       asp-route-id="@Model.DeliveryId"
+                       class="btn btn-outline-secondary action-btn">
+                        Xem lịch sử giao hàng
+                    </a>
+
+                </div>
+
+                <!-- THỜI GIAN -->
+                <div class="detail-card">
+
+                    <h5 class="fw-bold mb-3">
+                        Thời gian giao hàng
+                    </h5>
+
+                    <p>
+                        <span class="text-muted">Phân công:</span><br />
+                        <strong>
+                            @(Model.AssignedAt?.ToString("dd/MM/yyyy HH:mm")
+                                ?? "Chưa có")
+                        </strong>
+                    </p>
+
+                    <p>
+                        <span class="text-muted">Nhận hàng:</span><br />
+                        <strong>
+                            @(Model.PickedUpAt?.ToString("dd/MM/yyyy HH:mm")
+                                ?? "Chưa nhận")
+                        </strong>
+                    </p>
+
+                    <p class="mb-0">
+                        <span class="text-muted">Giao thành công:</span><br />
+                        <strong>
+                            @(Model.DeliveredAt?.ToString("dd/MM/yyyy HH:mm")
+                                ?? "Chưa giao")
+                        </strong>
+                    </p>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
