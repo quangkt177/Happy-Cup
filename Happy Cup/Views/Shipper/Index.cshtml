@@ -1,0 +1,275 @@
+﻿@model List<Models.Delivery>
+
+@{
+    ViewData["Title"] = "Shipper Dashboard";
+}
+
+<style>
+    .shipper-page {
+        background: #f5f7fb;
+        min-height: 85vh;
+        padding: 30px 0;
+    }
+
+    .shipper-card {
+        background: white;
+        border-radius: 14px;
+        padding: 22px;
+        box-shadow: 0 3px 15px rgba(0,0,0,.05);
+    }
+
+    .stat-card {
+        border-left: 4px solid #2563eb;
+    }
+
+    .delivery-table th {
+        background: #f1f5f9;
+        color: #475569;
+        white-space: nowrap;
+    }
+
+    .delivery-table td {
+        vertical-align: middle;
+    }
+
+    .status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-waiting {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-assigned {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-delivering {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .status-delivered {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-failed {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+</style>
+
+<div class="shipper-page">
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold">Shipper Dashboard</h2>
+                <p class="text-muted mb-0">
+                    Quản lý các đơn hàng được phân công giao.
+                </p>
+            </div>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Trang chủ
+            </a>
+        </div>
+
+        <!-- THÔNG BÁO -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        <!-- THỐNG KÊ -->
+        @{
+            int total = Model?.Count ?? 0;
+
+            int assigned = Model?.Count(x =>
+                x.DeliveryStatus == "ASSIGNED") ?? 0;
+
+            int delivering = Model?.Count(x =>
+                x.DeliveryStatus == "DELIVERING") ?? 0;
+
+            int delivered = Model?.Count(x =>
+                x.DeliveryStatus == "DELIVERED") ?? 0;
+        }
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-3">
+                <div class="shipper-card stat-card">
+                    <p class="text-muted mb-1">Tổng đơn được giao</p>
+                    <h2 class="fw-bold">@total</h2>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="shipper-card stat-card">
+                    <p class="text-muted mb-1">Chờ nhận hàng</p>
+                    <h2 class="fw-bold text-primary">@assigned</h2>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="shipper-card stat-card">
+                    <p class="text-muted mb-1">Đang giao</p>
+                    <h2 class="fw-bold text-warning">@delivering</h2>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="shipper-card stat-card">
+                    <p class="text-muted mb-1">Đã giao thành công</p>
+                    <h2 class="fw-bold text-success">@delivered</h2>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DANH SÁCH ĐƠN -->
+        <div class="shipper-card">
+
+            <div class="d-flex justify-content-between
+                align-items-center mb-3">
+
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-box-seam"></i>
+                    Đơn hàng được phân công
+                </h5>
+
+                <a asp-controller="Shipper"
+                   asp-action="Index"
+                   class="btn btn-sm btn-outline-primary">
+                    Làm mới
+                </a>
+
+            </div>
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <h5 class="text-muted">
+                        Hiện chưa có đơn hàng được phân công.
+                    </h5>
+                    <p class="text-muted">
+                        Vui lòng chờ Staff phân công đơn giao hàng.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table delivery-table table-hover">
+
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Số điện thoại</th>
+                                <th>Địa chỉ giao</th>
+                                <th>Tổng tiền</th>
+                                <th>Thanh toán</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold">
+                                        @item.Order?.OrderCode
+                                    </td>
+
+                                    <td>
+                                        @item.Order?.CustomerName
+                                    </td>
+
+                                    <td>
+                                        @item.Order?.CustomerPhone
+                                    </td>
+
+                                    <td>
+                                        @item.Order?.DeliveryAddress
+                                    </td>
+
+                                    <td class="fw-semibold">
+                                        @(item.Order?.TotalAmount?.ToString("N0") ?? "0") đ
+                                    </td>
+
+                                    <td>
+                                        @item.Order?.PaymentMethod
+                                        <br />
+                                        <small class="text-muted">
+                                            @item.Order?.PaymentStatus
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        @{
+                                            string css = item.DeliveryStatus switch
+                                            {
+                                                "WAITING" => "status-waiting",
+                                                "ASSIGNED" => "status-assigned",
+                                                "DELIVERING" => "status-delivering",
+                                                "DELIVERED" => "status-delivered",
+                                                "FAILED" => "status-failed",
+                                                _ => "status-waiting"
+                                            };
+
+                                            string label = item.DeliveryStatus switch
+                                            {
+                                                "WAITING" => "Chờ phân công",
+                                                "ASSIGNED" => "Chờ nhận hàng",
+                                                "DELIVERING" => "Đang giao",
+                                                "DELIVERED" => "Đã giao",
+                                                "FAILED" => "Giao thất bại",
+                                                _ => item.DeliveryStatus
+                                            };
+                                        }
+
+                                        <span class="status @css">
+                                            @label
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="Shipper"
+                                           asp-action="Details"
+                                           asp-route-id="@item.DeliveryId"
+                                           class="btn btn-primary btn-sm">
+                                            Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
