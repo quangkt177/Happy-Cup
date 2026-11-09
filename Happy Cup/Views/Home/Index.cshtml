@@ -1,264 +1,266 @@
-@model Happy_Cup.Models.HomeIndexViewModel
-@{
-    ViewData["Title"] = "Trang Chủ - Cà Phê";
-}
-
-<div class="py-4">
-    <div class="ez-container">
-
-        <!-- ==================================================================
-             SECTION 1: HERO (Sidebar Categories + Big Hero Banner Carousel)
-             ================================================================== -->
-        <section class="mb-4">
-            <div class="row g-4 align-items-stretch">
-                <!-- Sidebar Danh Mục (Bên trái: col-lg-3 col-md-4) -->
-                <div class="col-lg-3 col-md-4 d-none d-md-block">
-                    <partial name="_Sidebar" model="Model.Categories" />
-                </div>
-
-                <!-- Banner Lớn (Bên phải: col-lg-9 col-md-8) -->
-                <div class="col-lg-9 col-md-8 col-12">
-                    <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel">
-                        <div class="carousel-indicators">
-                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true"></button>
-                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
-                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
-                        </div>
-
-                        <div class="carousel-inner">
-                            <!-- Slide 1 -->
-                            <div class="carousel-item active" data-bs-interval="5000">
-                                <div class="hero-banner">
-                                    <div class="hero-content">
-                                        <span class="hero-subtitle">Tinh Hoa Cà Phê Việt</span>
-                                        <h1 class="hero-title">ĐẬM ĐÀ PHIN TRUYỀN THỐNG</h1>
-                                        <p class="hero-desc">
-                                            Từng giọt cà phê chắt lọc từ những hạt Robusta Buôn Ma Thuột hảo hạng, hòa quyện cùng sữa đặc ngọt béo khó quên.
-                                        </p>
-                                        <a href="#products-section" class="btn hero-btn">
-                                            <i class="bi bi-cup-hot-fill me-1"></i> Đặt Ngay Hôm Nay
-                                        </a>
-                                    </div>
-                                    <div class="hero-illustration">
-                                        <i class="bi bi-cup-hot"></i>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Slide 2 -->
-                            <div class="carousel-item" data-bs-interval="5000">
-                                <div class="hero-banner">
-                                    <div class="hero-content">
-                                        <span class="hero-subtitle">Hương Vị Cà Phê Máy</span>
-                                        <h2 class="hero-title">ESPRESSO ĐẬM ĐÀ TINH TẾ</h2>
-                                        <p class="hero-desc">
-                                            Khám phá Espresso, Americano và Latte với hương cà phê thơm nồng, được pha mới cho từng ly.
-                                        </p>
-                                        <a href="#products-section" class="btn hero-btn">
-                                            <i class="bi bi-cup-hot me-1"></i> Khám Phá Cà Phê
-                                        </a>
-                                    </div>
-                                    <div class="hero-illustration">
-                                        <i class="bi bi-cup-hot"></i>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Slide 3 -->
-                            <div class="carousel-item" data-bs-interval="5000">
-                                <div class="hero-banner">
-                                    <div class="hero-content">
-                                        <span class="hero-subtitle">Ưu Đãi Đặc Biệt</span>
-                                        <h2 class="hero-title">CÀ PHÊ NGON CHO NGÀY MỚI</h2>
-                                        <p class="hero-desc">
-                                            Chọn ly cà phê yêu thích và khám phá những ưu đãi đang có tại EZ COFFEE.
-                                        </p>
-                                        <a href="#vouchers" class="btn hero-btn">
-                                            <i class="bi bi-ticket-perforated me-1"></i> Lấy Mã Giảm Giá
-                                        </a>
-                                    </div>
-                                    <div class="hero-illustration">
-                                        <i class="bi bi-cup-hot-fill"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
-                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Trước</span>
-                        </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
-                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Sau</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================================================================
-             SECTION 2: VOUCHERS / PROMOTIONS GRID
-             ================================================================== -->
-        <section id="vouchers" class="voucher-section">
-            <div class="row g-3">
-                @if (Model.Promotions != null && Model.Promotions.Any())
-                {
-                    @foreach (var promo in Model.Promotions)
-                    {
-                        var isPercent = promo.DiscountType?.ToUpper() == "PERCENT" || promo.DiscountType?.ToLower() == "percentage";
-                        var discountText = isPercent
-                            ? $"Giảm {promo.DiscountValue:0.#}%" 
-                            : $"Giảm {promo.DiscountValue:#,##0}₫";
-
-                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
-                            <div class="voucher-card">
-                                <div class="voucher-icon">
-                                    <i class="bi bi-ticket-perforated-fill"></i>
-                                </div>
-                                <div class="voucher-info">
-                                    <div class="voucher-code">@promo.Code</div>
-                                    <div class="voucher-desc">@discountText cho đơn từ @promo.MinOrderAmount.ToString("#,##0")₫</div>
-                                </div>
-                                <div class="voucher-action">
-                                    <button type="button" class="voucher-btn" onclick="copyVoucherCode('@promo.Code')">
-                                        Lưu mã
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <!-- Voucher Mẫu Chuẩn Highlands Style khi DB chưa có dữ liệu KM -->
-                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
-                        <div class="voucher-card">
-                            <div class="voucher-icon">
-                                <i class="bi bi-ticket-perforated-fill"></i>
-                            </div>
-                            <div class="voucher-info">
-                                <div class="voucher-code">EZWELCOME</div>
-                                <div class="voucher-desc">Giảm 20% cho đơn hàng đầu tiên</div>
-                            </div>
-                            <div class="voucher-action">
-                                <button type="button" class="voucher-btn" onclick="copyVoucherCode('EZWELCOME')">
-                                    Lưu mã
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
-                        <div class="voucher-card">
-                            <div class="voucher-icon">
-                                <i class="bi bi-truck"></i>
-                            </div>
-                            <div class="voucher-info">
-                                <div class="voucher-code">FREESHIP</div>
-                                <div class="voucher-desc">Miễn phí ship đơn từ 99.000₫</div>
-                            </div>
-                            <div class="voucher-action">
-                                <button type="button" class="voucher-btn" onclick="copyVoucherCode('FREESHIP')">
-                                    Lưu mã
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
-                        <div class="voucher-card">
-                            <div class="voucher-icon">
-                                <i class="bi bi-cup-hot"></i>
-                            </div>
-                            <div class="voucher-info">
-                                <div class="voucher-code">COFFEE15</div>
-                                <div class="voucher-desc">Giảm 15.000₫ Cà phê phin sữa</div>
-                            </div>
-                            <div class="voucher-action">
-                                <button type="button" class="voucher-btn" onclick="copyVoucherCode('COFFEE15')">
-                                    Lưu mã
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                }
-            </div>
-        </section>
-
-        <!-- ==================================================================
-             SECTION 3: PRODUCT GRID (Highlands Style)
-             ================================================================== -->
-        <section id="products-section" class="my-4">
-            <partial name="_CatalogFilter" model="@(new Happy_Cup.Models.CatalogFilterViewModel {
-                CategoryId = Model.SelectedCategoryId,
-                CategoryName = Model.SelectedCategoryName,
-                Search = Model.SearchKeyword,
-                Sort = Model.Sort,
-                PriceRange = Model.PriceRange
-            })" />
-            <div class="section-header">
-                <h2 class="section-title">
-                    <i class="bi bi-fire text-danger"></i>
-                    @if (!string.IsNullOrEmpty(Model.SelectedCategoryName))
-                    {
-                        <span>@Model.SelectedCategoryName</span>
-                    }
-                    else if (!string.IsNullOrEmpty(Model.SearchKeyword))
-                    {
-                        <span>KẾT QUẢ TÌM KIẾM: "@Model.SearchKeyword"</span>
-                    }
-                    else
-                    {
-                        <span>SẢN PHẨM NỔI BẬT</span>
-                    }
-                </h2>
-                <div class="d-flex align-items-center gap-3">
-                    <span class="text-muted small">(@Model.Products.Count sản phẩm)</span>
-                    @if (Model.SelectedCategoryId.HasValue || !string.IsNullOrEmpty(Model.SearchKeyword))
-                    {
-                        <a asp-controller="Home" asp-action="Index" class="link-sm">
-                            <i class="bi bi-arrow-repeat me-1"></i> Xem tất cả
-                        </a>
-                    }
-                </div>
-            </div>
-
-            @if (Model.Products != null && Model.Products.Any())
-            {
-                <div class="product-grid">
-                    @foreach (var product in Model.Products)
-                    {
-                        <partial name="_ProductCard" model="product" />
-                    }
-                </div>
-            }
-            else
-            {
-                <div class="card p-5 text-center my-3">
-                    <i class="bi bi-search text-muted display-4"></i>
-                    <h4 class="mt-3">Không tìm thấy sản phẩm nào phù hợp</h4>
-                    <p class="text-muted">Hãy thử tìm kiếm với từ khóa khác hoặc quay lại xem tất cả các sản phẩm.</p>
-                    <div>
-                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-2">
-                            <i class="bi bi-arrow-left"></i> Quay lại thực đơn
-                        </a>
-                    </div>
-                </div>
-            }
-        </section>
-
-    </div>
-</div>
-
-@section Scripts {
-    <script>
-        function copyVoucherCode(code) {
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(code).then(function() {
-                    alert('Đã sao chép mã ưu đãi: ' + code);
-                });
-            } else {
-                alert('Mã ưu đãi của bạn: ' + code);
-            }
-        }
-    </script>
-}
+@model Happy_Cup.Models.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Trang Chủ - Cà Phê";
+}
+
+<div class="py-4">
+    <div class="ez-container">
+
+        <!-- ==================================================================
+             SECTION 1: HERO (Sidebar Categories + Big Hero Banner Carousel)
+             ================================================================== -->
+        <section class="mb-4">
+            <div class="row g-4 align-items-stretch">
+                <!-- Sidebar Danh Mục (Bên trái: col-lg-3 col-md-4) -->
+                <div class="col-lg-3 col-md-4 d-none d-md-block">
+                    <partial name="_Sidebar" model="Model.Categories" />
+                </div>
+
+                <!-- Banner Lớn (Bên phải: col-lg-9 col-md-8) -->
+                <div class="col-lg-9 col-md-8 col-12">
+                    <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel">
+                        <div class="carousel-indicators">
+                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true"></button>
+                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+                        </div>
+
+                        <div class="carousel-inner">
+                            <!-- Slide 1 -->
+                            <div class="carousel-item active" data-bs-interval="5000">
+                                <div class="hero-banner">
+                                    <div class="hero-content">
+                                        <span class="hero-subtitle">Tinh Hoa Cà Phê Việt</span>
+                                        <h1 class="hero-title">ĐẬM ĐÀ PHIN TRUYỀN THỐNG</h1>
+                                        <p class="hero-desc">
+                                            Từng giọt cà phê chắt lọc từ những hạt Robusta Buôn Ma Thuột hảo hạng, hòa quyện cùng sữa đặc ngọt béo khó quên.
+                                        </p>
+                                        <a href="#products-section" class="btn hero-btn">
+                                            <i class="bi bi-cup-hot-fill me-1"></i> Đặt Ngay Hôm Nay
+                                        </a>
+                                    </div>
+                                    <div class="hero-illustration">
+                                        <i class="bi bi-cup-hot"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Slide 2 -->
+                            <div class="carousel-item" data-bs-interval="5000">
+                                <div class="hero-banner">
+                                    <div class="hero-content">
+                                        <span class="hero-subtitle">Hương Vị Cà Phê Máy</span>
+                                        <h2 class="hero-title">ESPRESSO ĐẬM ĐÀ TINH TẾ</h2>
+                                        <p class="hero-desc">
+                                            Khám phá Espresso, Americano và Latte với hương cà phê thơm nồng, được pha mới cho từng ly.
+                                        </p>
+                                        <a href="#products-section" class="btn hero-btn">
+                                            <i class="bi bi-cup-hot me-1"></i> Khám Phá Cà Phê
+                                        </a>
+                                    </div>
+                                    <div class="hero-illustration">
+                                        <i class="bi bi-cup-hot"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Slide 3 -->
+                            <div class="carousel-item" data-bs-interval="5000">
+                                <div class="hero-banner">
+                                    <div class="hero-content">
+                                        <span class="hero-subtitle">Hương Vị Tuyệt Hảo</span>
+                                        <h2 class="hero-title">CÀ PHÊ NGON CHO NGÀY MỚI</h2>
+                                        <p class="hero-desc">
+                                            Chọn ly cà phê yêu thích và bắt đầu ngày mới tràn đầy năng lượng cùng EZ COFFEE.
+                                        </p>
+                                        <a href="#products-section" class="btn hero-btn">
+                                            <i class="bi bi-cup-straw me-1"></i> Khám Phá Thực Đơn
+                                        </a>
+                                    </div>
+                                    <div class="hero-illustration">
+                                        <i class="bi bi-cup-hot-fill"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Trước</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Sau</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @*
+        <!-- ==================================================================
+             SECTION 2: VOUCHERS / PROMOTIONS GRID
+             ================================================================== -->
+        <section id="vouchers" class="voucher-section">
+            <div class="row g-3">
+                @if (Model.Promotions != null && Model.Promotions.Any())
+                {
+                    @foreach (var promo in Model.Promotions)
+                    {
+                        var isPercent = promo.DiscountType?.ToUpper() == "PERCENT" || promo.DiscountType?.ToLower() == "percentage";
+                        var discountText = isPercent
+                            ? $"Giảm {promo.DiscountValue:0.#}%" 
+                            : $"Giảm {promo.DiscountValue:#,##0}₫";
+
+                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
+                            <div class="voucher-card">
+                                <div class="voucher-icon">
+                                    <i class="bi bi-ticket-perforated-fill"></i>
+                                </div>
+                                <div class="voucher-info">
+                                    <div class="voucher-code">@promo.Code</div>
+                                    <div class="voucher-desc">@discountText cho đơn từ @promo.MinOrderAmount.ToString("#,##0")₫</div>
+                                </div>
+                                <div class="voucher-action">
+                                    <button type="button" class="voucher-btn" onclick="copyVoucherCode('@promo.Code')">
+                                        Lưu mã
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <!-- Voucher Mẫu Chuẩn Highlands Style khi DB chưa có dữ liệu KM -->
+                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
+                        <div class="voucher-card">
+                            <div class="voucher-icon">
+                                <i class="bi bi-ticket-perforated-fill"></i>
+                            </div>
+                            <div class="voucher-info">
+                                <div class="voucher-code">EZWELCOME</div>
+                                <div class="voucher-desc">Giảm 20% cho đơn hàng đầu tiên</div>
+                            </div>
+                            <div class="voucher-action">
+                                <button type="button" class="voucher-btn" onclick="copyVoucherCode('EZWELCOME')">
+                                    Lưu mã
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
+                        <div class="voucher-card">
+                            <div class="voucher-icon">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <div class="voucher-info">
+                                <div class="voucher-code">FREESHIP</div>
+                                <div class="voucher-desc">Miễn phí ship đơn từ 99.000₫</div>
+                            </div>
+                            <div class="voucher-action">
+                                <button type="button" class="voucher-btn" onclick="copyVoucherCode('FREESHIP')">
+                                    Lưu mã
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
+                        <div class="voucher-card">
+                            <div class="voucher-icon">
+                                <i class="bi bi-cup-hot"></i>
+                            </div>
+                            <div class="voucher-info">
+                                <div class="voucher-code">COFFEE15</div>
+                                <div class="voucher-desc">Giảm 15.000₫ Cà phê phin sữa</div>
+                            </div>
+                            <div class="voucher-action">
+                                <button type="button" class="voucher-btn" onclick="copyVoucherCode('COFFEE15')">
+                                    Lưu mã
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+        *@
+
+        <!-- ==================================================================
+             SECTION 3: PRODUCT GRID (Highlands Style)
+             ================================================================== -->
+        <section id="products-section" class="my-4">
+            <partial name="_CatalogFilter" model="@(new Happy_Cup.Models.CatalogFilterViewModel {
+                CategoryId = Model.SelectedCategoryId,
+                CategoryName = Model.SelectedCategoryName,
+                Search = Model.SearchKeyword,
+                Sort = Model.Sort,
+                PriceRange = Model.PriceRange
+            })" />
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="bi bi-fire text-danger"></i>
+                    @if (!string.IsNullOrEmpty(Model.SelectedCategoryName))
+                    {
+                        <span>@Model.SelectedCategoryName</span>
+                    }
+                    else if (!string.IsNullOrEmpty(Model.SearchKeyword))
+                    {
+                        <span>KẾT QUẢ TÌM KIẾM: "@Model.SearchKeyword"</span>
+                    }
+                    else
+                    {
+                        <span>SẢN PHẨM NỔI BẬT</span>
+                    }
+                </h2>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small">(@Model.Products.Count sản phẩm)</span>
+                    @if (Model.SelectedCategoryId.HasValue || !string.IsNullOrEmpty(Model.SearchKeyword))
+                    {
+                        <a asp-controller="Home" asp-action="Index" class="link-sm">
+                            <i class="bi bi-arrow-repeat me-1"></i> Xem tất cả
+                        </a>
+                    }
+                </div>
+            </div>
+
+            @if (Model.Products != null && Model.Products.Any())
+            {
+                <div class="product-grid">
+                    @foreach (var product in Model.Products)
+                    {
+                        <partial name="_ProductCard" model="product" />
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="card p-5 text-center my-3">
+                    <i class="bi bi-search text-muted display-4"></i>
+                    <h4 class="mt-3">Không tìm thấy sản phẩm nào phù hợp</h4>
+                    <p class="text-muted">Hãy thử tìm kiếm với từ khóa khác hoặc quay lại xem tất cả các sản phẩm.</p>
+                    <div>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-2">
+                            <i class="bi bi-arrow-left"></i> Quay lại thực đơn
+                        </a>
+                    </div>
+                </div>
+            }
+        </section>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyVoucherCode(code) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(code).then(function() {
+                    alert('Đã sao chép mã ưu đãi: ' + code);
+                });
+            } else {
+                alert('Mã ưu đãi của bạn: ' + code);
+            }
+        }
+    </script>
+}

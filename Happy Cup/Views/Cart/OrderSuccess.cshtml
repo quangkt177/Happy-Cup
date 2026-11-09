@@ -1,0 +1,130 @@
+@model Models.Order
+@{
+    ViewData["Title"] = "Đặt Hàng Thành Công - EZ Coffee";
+}
+
+<div class="py-5">
+    <div class="ez-container" style="max-width: 800px;">
+        <div class="card border-0 shadow rounded-4 bg-white p-4 p-md-5 text-center">
+            <div class="mb-3">
+                <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle" style="width: 80px; height: 80px;">
+                    <i class="bi bi-check-circle-fill" style="font-size: 3rem;"></i>
+                </div>
+            </div>
+
+            <h1 class="h3 fw-bold text-dark mb-2">Đặt Hàng Thành Công!</h1>
+            <p class="text-muted mb-4">
+                Cảm ơn bạn đã lựa chọn <strong>EZ Coffee</strong>. Đơn hàng của bạn đã được gửi đến quầy pha chế và nhân viên sẽ xử lý ngay lập tức.
+            </p>
+
+            <!-- Order Highlight Box -->
+            <div class="p-3 bg-light rounded-3 mb-4 text-start border">
+                <div class="row g-2 align-items-center">
+                    <div class="col-sm-6">
+                        <span class="text-muted small">Mã đơn hàng:</span>
+                        <div class="fw-bold text-danger fs-5">#@Model.OrderCode</div>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <span class="text-muted small">Thời gian đặt:</span>
+                        <div class="fw-semibold text-dark">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    <div class="col-12"><hr class="my-2" /></div>
+                    <div class="col-sm-6">
+                        <span class="text-muted small">Phương thức thanh toán:</span>
+                        <div class="fw-semibold text-dark">
+                            <i class="bi bi-cash-coin text-success me-1"></i> Tiền mặt khi nhận hàng (COD)
+                        </div>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <span class="text-muted small">Trạng thái thanh toán:</span>
+                        <div><span class="badge bg-warning text-dark fw-bold">Chưa thanh toán (Thu khi nhận)</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Receiver Details -->
+            <div class="card border-0 bg-light p-3 rounded-3 text-start mb-4">
+                <h2 class="h6 fw-bold text-dark mb-2 border-bottom pb-2">
+                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> Thông Tin Nhận Hàng
+                </h2>
+                <div class="small mb-1">
+                    <span class="text-muted">Người nhận:</span> <strong>@Model.CustomerName</strong> (@Model.CustomerPhone)
+                </div>
+                <div class="small mb-1">
+                    <span class="text-muted">Địa chỉ:</span> @Model.DeliveryAddress
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.CustomerNote))
+                {
+                    <div class="small fst-italic text-muted">
+                        <span class="text-muted">Ghi chú:</span> "@Model.CustomerNote"
+                    </div>
+                }
+            </div>
+
+            <!-- Items Ordered -->
+            <div class="card border-0 bg-white border p-3 rounded-3 text-start mb-4">
+                <h2 class="h6 fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="bi bi-cup-hot-fill text-danger me-1"></i> Chi Tiết Món Đã Đặt
+                </h2>
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <div>
+                                <div class="fw-bold text-dark small">@item.Quantity x @item.ProductName (Size @item.SizeCode)</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    Đường @(item.SugarLevel)% | Đá @(item.IceLevel)%
+                                    @if (item.OrderItemToppings != null && item.OrderItemToppings.Any())
+                                    {
+                                        <span> | Topping: @string.Join(", ", item.OrderItemToppings.Select(t => t.ToppingName))</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="fw-semibold text-dark small">
+                                @((item.UnitPrice * item.Quantity).ToString("#,##0")) ₫
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="pt-3">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Tạm tính:</span>
+                        <span>@Model.Subtotal.ToString("#,##0") ₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mb-2">
+                        <span>Phí giao hàng:</span>
+                        <span>@(Model.DeliveryFee == 0 ? "Miễn phí" : Model.DeliveryFee.ToString("#,##0") + " ₫")</span>
+                    </div>
+                    <hr class="my-2" />
+                    <div class="d-flex justify-content-between align-items-baseline">
+                        <span class="fw-bold text-dark">Tổng tiền cần thanh toán:</span>
+                        <span class="fs-5 fw-bold text-danger">@((Model.Subtotal + Model.DeliveryFee - Model.DiscountAmount).ToString("#,##0")) ₫</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Customer" asp-action="Orders" class="btn btn-danger btn-lg px-4 fw-semibold">
+                        <i class="bi bi-clock-history me-1"></i> Theo dõi đơn hàng
+                    </a>
+                }
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4 fw-semibold">
+                    <i class="bi bi-cup-hot me-1"></i> Tiếp tục chọn món
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Cập nhật số lượng giỏ hàng trên tất cả badge về 0 sau khi hoàn tất đặt hàng
+        if (window.updateCartBadge) {
+            window.updateCartBadge(0);
+        }
+    </script>
+}

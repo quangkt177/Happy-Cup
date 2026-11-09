@@ -1,0 +1,117 @@
+@model List<Models.OrderStatusHistory>
+
+@{
+    ViewData["Title"] = "Lịch sử trạng thái giao hàng";
+    var deliveryId = ViewBag.DeliveryId;
+}
+
+<style>
+    .shipper-page {
+        background: #f5f7fb;
+        min-height: 85vh;
+        padding: 30px 0;
+    }
+
+    .shipper-card {
+        background: white;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 3px 15px rgba(0,0,0,.05);
+    }
+
+    .history-table th {
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .history-table td {
+        vertical-align: middle;
+    }
+</style>
+
+<div class="shipper-page">
+    <div class="ez-container">
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h3 class="fw-bold text-dark mb-1">
+                    <i class="bi bi-clock-history text-primary me-2"></i>Lịch Sử Giao Hàng
+                </h3>
+                <p class="text-muted mb-0">
+                    Theo dõi tiến trình và các mốc thời gian cập nhật của đơn giao hàng #@deliveryId
+                </p>
+            </div>
+
+            @if (deliveryId != null)
+            {
+                <a asp-action="Details"
+                   asp-controller="Shipper"
+                   asp-route-id="@deliveryId"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Quay lại chi tiết
+                </a>
+            }
+        </div>
+
+        <!-- MAIN CARD -->
+        <div class="shipper-card">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table history-table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 180px;">Thời gian</th>
+                                <th>Trạng thái cũ</th>
+                                <th>Trạng thái mới</th>
+                                <th>Người cập nhật</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model.OrderByDescending(x => x.ChangedAt))
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-dark">
+                                            @h.ChangedAt.ToLocalTime().ToString("dd/MM/yyyy")
+                                        </div>
+                                        <small class="text-muted">
+                                            @h.ChangedAt.ToLocalTime().ToString("HH:mm:ss")
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            @(string.IsNullOrEmpty(h.OldStatus) ? "Khởi tạo" : h.OldStatus)
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            @h.NewStatus
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-person-circle text-muted me-1"></i>
+                                        @(h.ChangedByUser?.FullName ?? "Hệ thống")
+                                    </td>
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(h.Note) ? "-" : h.Note)
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-journal-x display-5 d-block mb-3"></i>
+                    <p class="mb-0">Chưa có bản ghi lịch sử nào cho đơn giao hàng này.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

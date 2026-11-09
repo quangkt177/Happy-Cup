@@ -178,7 +178,7 @@
 
 <!-- Modal Thêm Tài Khoản Mới -->
 <div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog">
         <div class="modal-content border-0 shadow">
             <form method="post" action="/Admin/Users/Create">
                 @Html.AntiForgeryToken()
@@ -231,7 +231,7 @@
 
 <!-- Modal Sửa Tài Khoản -->
 <div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog">
         <div class="modal-content border-0 shadow">
             <form method="post" action="/Admin/Users/Edit">
                 @Html.AntiForgeryToken()

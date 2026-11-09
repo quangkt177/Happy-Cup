@@ -165,6 +165,15 @@
             padding: 24px;
             background-color: var(--color-neutral-1);
             overflow-x: hidden;
+            z-index: auto !important;
+        }
+
+        /* Fix Bootstrap Modal Layering */
+        .modal {
+            z-index: 1060 !important;
+        }
+        .modal-backdrop {
+            z-index: 1050 !important;
         }
 
         /* Cards & Components (Design.md Default Card: 8px radius, flat base) */
