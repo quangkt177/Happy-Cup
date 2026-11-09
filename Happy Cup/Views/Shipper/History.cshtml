@@ -1,0 +1,59 @@
+﻿@model List<Models.OrderStatusHistory>
+
+@{
+    ViewData["Title"] = "Lịch sử giao hàng";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Lịch sử giao hàng</h2>
+
+    <a asp-controller="Shipper"
+       asp-action="Index"
+       class="btn btn-secondary mb-3">
+        ← Quay lại danh sách
+    </a>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            Chưa có lịch sử trạng thái cho đơn hàng này.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Trạng thái cũ</th>
+                        <th>Trạng thái mới</th>
+                        <th>Người cập nhật</th>
+                        <th>Ghi chú</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderByDescending(x => x.ChangedAt))
+                    {
+                        <tr>
+                            <td>
+                                @item.ChangedAt.ToString("dd/MM/yyyy HH:mm")
+                                <small class="text-muted">(UTC)</small>
+                            </td>
+                            <td>@(item.OldStatus ?? "—")</td>
+                            <td>
+                                <span class="badge bg-primary">
+                                    @item.NewStatus
+                                </span>
+                            </td>
+                            <td>
+                                @(item.ChangedByUserId?.ToString() ?? "Hệ thống")
+                            </td>
+                            <td>@(item.Note ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

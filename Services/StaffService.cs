@@ -78,9 +78,19 @@ namespace Services
         }
 
         // Staff xác nhận đơn
-        public Task ConfirmOrderAsync(int orderId, int staffId)
+        public async Task ConfirmOrderAsync(int orderId, int staffId)
         {
-            return ChangeStatusAsync(
+            var order = await _repository.GetOrderByIdAsync(orderId)
+                ?? throw new Exception("Không tìm thấy đơn hàng.");
+
+            if (order.PaymentMethod == "VNPAY" &&
+                order.PaymentStatus != "PAID")
+            {
+                throw new Exception(
+                    "Khách chưa thanh toán VNPAY thành công.");
+            }
+
+            await ChangeStatusAsync(
                 orderId, "PENDING", "CONFIRMED",
                 staffId, "Staff xác nhận đơn hàng");
         }
