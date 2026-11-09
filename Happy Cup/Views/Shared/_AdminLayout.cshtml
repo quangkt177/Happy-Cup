@@ -373,9 +373,12 @@
                     </div>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <a href="/Auth/Logout" class="btn btn-sm btn-outline-secondary ms-1" title="Đăng xuất">
-                            <i class="bi bi-box-arrow-right"></i>
-                        </a>
+                        <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-secondary ms-1" title="Đăng xuất">
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
+                        </form>
                     }
                 </div>
             </div>

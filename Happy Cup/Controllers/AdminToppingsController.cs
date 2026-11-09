@@ -1,9 +1,11 @@
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services;
 
 namespace Happy_Cup.Controllers;
 
+[Authorize(Roles = "ADMIN")]
 [Route("Admin/Toppings")]
 public class AdminToppingsController : Controller
 {

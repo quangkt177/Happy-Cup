@@ -1,9 +1,11 @@
 ﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services;
 
 namespace Happy_Cup.Controllers
 {
+    [Authorize(Roles = "SHIPPER")]
     public class ShipperController : Controller
     {
         private readonly IShipperService _service;
