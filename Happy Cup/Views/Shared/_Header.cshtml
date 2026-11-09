@@ -1,3 +1,29 @@
+@using System.Security.Claims
+@inject Services.ICartService CartService
+@{
+    int? headerUserId = null;
+    var headerUserIdStr = User?.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (int.TryParse(headerUserIdStr, out var parsedHeaderUserId))
+    {
+        headerUserId = parsedHeaderUserId;
+    }
+
+    Guid? headerGuestToken = null;
+    if (Context.Request.Cookies.TryGetValue("ez_guest_cart_token", out var headerTokenStr) && Guid.TryParse(headerTokenStr, out var parsedHeaderToken))
+    {
+        headerGuestToken = parsedHeaderToken;
+    }
+
+    var headerCartCount = 0;
+    try
+    {
+        headerCartCount = await CartService.GetCartItemCountAsync(headerUserId, headerGuestToken);
+    }
+    catch
+    {
+        headerCartCount = 0;
+    }
+}
 <header class="site-header">
     <div class="ez-container">
         <div class="header-inner">
@@ -168,7 +194,7 @@
                 <a asp-controller="Cart" asp-action="Index" class="header-cart" title="Giỏ hàng">
                     <i class="bi bi-cart3 fs-5"></i>
                     <span>Giỏ hàng</span>
-                    <span class="cart-badge">0</span>
+                    <span class="cart-badge">@headerCartCount</span>
                 </a>
             </div>
         </div>
