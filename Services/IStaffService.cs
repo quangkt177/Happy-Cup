@@ -1,4 +1,4 @@
-﻿
+
 using Models;
 
 namespace Services
@@ -13,6 +13,7 @@ namespace Services
         Task StartPreparingAsync(int orderId, int staffId);
         Task MarkReadyAsync(int orderId, int staffId);
         Task ConfirmPickupAsync(int orderId, int staffId);
+        Task ConfirmCashCounterPaymentAsync(int orderId, int staffId);
 
         // STAFF - Assign Shipper
         Task<List<User>> GetShippersAsync();

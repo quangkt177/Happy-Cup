@@ -114,15 +114,90 @@ namespace Services
         // Staff xác nhận khách đã nhận Take Away
         public async Task ConfirmPickupAsync(int orderId, int staffId)
         {
+            await using var transaction =
+                await _db.Database.BeginTransactionAsync();
+
             var order = await _repository.GetOrderByIdAsync(orderId)
                 ?? throw new Exception("Không tìm thấy đơn hàng.");
 
             if (order.OrderType != "PICKUP")
                 throw new Exception("Đây không phải đơn Take Away.");
 
-            await ChangeStatusAsync(
-                orderId, "READY_FOR_PICKUP", "COMPLETED",
-                staffId, "Khách đã nhận hàng tại quầy");
+            if (order.OrderStatus != "READY_FOR_PICKUP")
+                throw new Exception("Đơn chưa ở trạng thái sẵn sàng nhận món.");
+
+            // Tự động cập nhật thu tiền mặt nếu chưa thanh toán tại quầy
+            if (order.PaymentMethod == "CASH_COUNTER" && order.PaymentStatus != "PAID")
+            {
+                var payment = await _repository.GetPaymentByOrderIdAsync(orderId);
+                if (payment != null)
+                {
+                    payment.Status = "SUCCESS";
+                    payment.PaidAt = DateTime.UtcNow;
+                    payment.CollectedByUserId = staffId > 0 ? staffId : null;
+                    await _repository.UpdatePaymentAsync(payment);
+                }
+                order.PaymentStatus = "PAID";
+            }
+
+            var oldStatus = order.OrderStatus;
+            order.OrderStatus = "COMPLETED";
+            order.CompletedAt = DateTime.UtcNow;
+
+            await _repository.UpdateOrderAsync(order);
+
+            await _repository.AddOrderStatusHistoryAsync(
+                new OrderStatusHistory
+                {
+                    OrderId = orderId,
+                    OldStatus = oldStatus,
+                    NewStatus = "COMPLETED",
+                    ChangedByUserId = staffId > 0 ? staffId : null,
+                    Note = "Khách đã nhận hàng tại quầy (Hoàn tất đơn)",
+                    ChangedAt = DateTime.UtcNow
+                });
+
+            await transaction.CommitAsync();
+        }
+
+        // Staff thu tiền mặt tại quầy (CASH_COUNTER)
+        public async Task ConfirmCashCounterPaymentAsync(int orderId, int staffId)
+        {
+            await using var transaction =
+                await _db.Database.BeginTransactionAsync();
+
+            var order = await _repository.GetOrderByIdAsync(orderId)
+                ?? throw new Exception("Không tìm thấy đơn hàng.");
+
+            if (order.PaymentMethod != "CASH_COUNTER")
+                throw new Exception("Đơn hàng không thuộc hình thức thanh toán tiền mặt tại quầy.");
+
+            if (order.PaymentStatus == "PAID")
+                throw new Exception("Đơn hàng đã được thanh toán trước đó.");
+
+            var payment = await _repository.GetPaymentByOrderIdAsync(orderId)
+                ?? throw new Exception("Không tìm thấy thông tin thanh toán.");
+
+            payment.Status = "SUCCESS";
+            payment.PaidAt = DateTime.UtcNow;
+            payment.CollectedByUserId = staffId > 0 ? staffId : null;
+
+            order.PaymentStatus = "PAID";
+
+            await _repository.UpdatePaymentAsync(payment);
+            await _repository.UpdateOrderAsync(order);
+
+            await _repository.AddOrderStatusHistoryAsync(new OrderStatusHistory
+            {
+                OrderId = orderId,
+                OldStatus = order.OrderStatus,
+                NewStatus = order.OrderStatus,
+                ChangedByUserId = staffId > 0 ? staffId : null,
+                Note = "Nhân viên đã thu tiền mặt tại quầy (CASH)",
+                ChangedAt = DateTime.UtcNow
+            });
+
+            await transaction.CommitAsync();
         }
 
         // =========================

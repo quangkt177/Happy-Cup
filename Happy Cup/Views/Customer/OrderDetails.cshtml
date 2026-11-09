@@ -1,0 +1,245 @@
+@model Models.Order
+@{
+    ViewData["Title"] = $"Chi tiết đơn hàng #{Model.OrderCode}";
+
+    var isPaid = Model.PaymentStatus == "PAID";
+    var paymentMethodText = Model.PaymentMethod switch
+    {
+        "VNPAY" => "Thanh toán trực tuyến VNPay",
+        "CASH_COUNTER" => "Tiền mặt tại quầy (CASH)",
+        _ => "Tiền mặt khi nhận hàng (COD)"
+    };
+
+    var orderTypeText = Model.OrderType == "PICKUP"
+        ? "Đến lấy tại quầy (Take Away - ASAP)"
+        : "Giao hàng tận nơi (Delivery)";
+}
+
+<div class="py-5" style="background-color: #f8f9fa; min-height: 85vh;">
+    <div class="container" style="max-width: 900px;">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <a asp-action="Orders" class="text-decoration-none text-muted small d-inline-block mb-1">
+                    <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách đơn hàng
+                </a>
+                <h2 class="h4 fw-bold text-dark mb-0">
+                    <i class="bi bi-receipt text-danger me-2"></i>Đơn Hàng #@Model.OrderCode
+                </h2>
+            </div>
+            <div>
+                <span class="badge bg-danger px-3 py-2 rounded-pill fs-6">@Model.OrderStatus</span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Cột trái: Chi tiết món, thanh toán, người nhận -->
+            <div class="col-lg-8 col-12">
+                <!-- Thông tin đơn hàng -->
+                <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                    <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                        <i class="bi bi-info-circle-fill text-danger me-2"></i>Thông Tin Chung
+                    </h5>
+
+                    <div class="row g-3 small">
+                        <div class="col-sm-6">
+                            <span class="text-muted">Ngày đặt hàng:</span>
+                            <div class="fw-semibold text-dark">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted">Hình thức nhận hàng:</span>
+                            <div class="fw-semibold text-dark">
+                                <i class="bi @(Model.OrderType == "PICKUP" ? "bi-cup-hot" : "bi-truck") text-danger me-1"></i>
+                                @orderTypeText
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <span class="text-muted">Phương thức thanh toán:</span>
+                            <div class="fw-semibold text-dark">@paymentMethodText</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted">Trạng thái thanh toán:</span>
+                            <div>
+                                @if (isPaid)
+                                {
+                                    <span class="badge bg-success px-3 py-1 rounded-pill">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Đã thanh toán
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark px-3 py-1 rounded-pill">
+                                        <i class="bi bi-clock-fill me-1"></i> Chưa thanh toán
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-12"><hr class="my-2" /></div>
+
+                        <div class="col-sm-6">
+                            <span class="text-muted">Người nhận:</span>
+                            <div class="fw-semibold text-dark">@Model.CustomerName (@Model.CustomerPhone)</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted">Địa chỉ nhận món:</span>
+                            <div class="fw-semibold text-dark">
+                                @(Model.OrderType == "PICKUP" ? "Cửa hàng EZ Coffee - 123 Đường Cà Phê, Q.1, TP.HCM" : Model.DeliveryAddress)
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.CustomerNote))
+                        {
+                            <div class="col-12">
+                                <span class="text-muted">Ghi chú:</span>
+                                <div class="fst-italic text-secondary">"@Model.CustomerNote"</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Chi tiết sản phẩm đã đặt -->
+                <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                    <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                        <i class="bi bi-cup-hot-fill text-danger me-2"></i>Món Đã Đặt
+                    </h5>
+
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <div class="d-flex justify-content-between align-items-center pb-3 border-bottom">
+                                <div>
+                                    <div class="fw-bold text-dark">
+                                        @item.ProductName
+                                        <span class="badge bg-light text-danger border border-danger-subtle ms-1">Size @item.SizeCode</span>
+                                    </div>
+                                    <div class="small text-muted">
+                                        Số lượng: <strong>@item.Quantity</strong> | Đơn giá: @item.UnitPrice.ToString("#,##0") ₫
+                                    </div>
+                                    <div class="small text-muted" style="font-size: 0.8rem;">
+                                        Đường: @(item.SugarLevel)% | Đá: @(item.IceLevel)%
+                                        @if (item.OrderItemToppings != null && item.OrderItemToppings.Any())
+                                        {
+                                            <span> | Topping: @string.Join(", ", item.OrderItemToppings.Select(t => $"{t.ToppingName} (+{t.UnitPrice:N0}đ)"))</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="fw-bold text-danger">
+                                    @((item.UnitPrice * item.Quantity).ToString("#,##0")) ₫
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="pt-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Tạm tính:</span>
+                            <span>@Model.Subtotal.ToString("#,##0") ₫</span>
+                        </div>
+                        @if (Model.DiscountAmount > 0)
+                        {
+                            <div class="d-flex justify-content-between small text-success mb-1">
+                                <span>Giảm giá khuyến mãi:</span>
+                                <span class="fw-bold">-@Model.DiscountAmount.ToString("#,##0") ₫</span>
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between small text-muted mb-2">
+                            <span>Phí giao hàng:</span>
+                            <span>@(Model.DeliveryFee == 0 ? "Miễn phí" : Model.DeliveryFee.ToString("#,##0") + " ₫")</span>
+                        </div>
+                        <hr class="my-2" />
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <span class="h6 fw-bold text-dark mb-0">Tổng thanh toán:</span>
+                            <span class="h4 fw-bold text-danger mb-0">
+                                @((Model.TotalAmount ?? (Model.Subtotal - Model.DiscountAmount + Model.DeliveryFee)).ToString("#,##0")) ₫
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lịch sử giao dịch thanh toán (Payments / PaymentTransactions) -->
+                @if (Model.Payments != null && Model.Payments.Any())
+                {
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                        <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                            <i class="bi bi-credit-card-2-back-fill text-danger me-2"></i>Dữ Liệu Thanh Toán
+                        </h5>
+                        @foreach (var payment in Model.Payments)
+                        {
+                            <div class="border rounded-3 p-3 mb-2 bg-light">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold text-dark">Phương thức: @payment.PaymentMethod</span>
+                                    <span class="badge @(payment.Status == "SUCCESS" ? "bg-success" : "bg-warning text-dark")">@payment.Status</span>
+                                </div>
+                                <div class="small text-muted">
+                                    Số tiền: <strong>@payment.Amount.ToString("#,##0") ₫</strong>
+                                    @if (payment.PaidAt.HasValue)
+                                    {
+                                        <span> | Thời gian thanh toán: @payment.PaidAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                    }
+                                </div>
+
+                                @if (payment.PaymentTransactions != null && payment.PaymentTransactions.Any())
+                                {
+                                    <div class="mt-2 pt-2 border-top small">
+                                        <span class="fw-semibold text-secondary">Giao dịch nhà cung cấp (VNPay):</span>
+                                        @foreach (var tx in payment.PaymentTransactions)
+                                        {
+                                            <div class="text-muted" style="font-size: 0.8rem;">
+                                                Mã GD: <code>@tx.ProviderTransactionNo</code> | Trạng thái: <strong>@tx.TransactionStatus</strong> | Mã phản hồi: @tx.ResponseCode
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Cột phải: Tiến trình trạng thái (Timeline) & Thao tác -->
+            <div class="col-lg-4 col-12">
+                <!-- Nút thanh toán lại nếu chưa thanh toán VNPay -->
+                @if (!isPaid && Model.PaymentMethod == "VNPAY")
+                {
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4 text-center border-top border-4 border-primary">
+                        <h6 class="fw-bold text-primary mb-2">Đơn Chưa Thanh Toán</h6>
+                        <p class="small text-muted mb-3">Bạn có thể hoàn tất thanh toán VNPay cho đơn hàng này ngay bây giờ.</p>
+                        <a asp-controller="Payment" asp-action="RetryPayment" asp-route-id="@Model.OrderId" class="btn btn-primary w-100 fw-bold py-2 rounded-pill shadow-sm">
+                            <i class="bi bi-qr-code me-1"></i> Thanh Toán VNPay Ngay
+                        </a>
+                    </div>
+                }
+
+                <!-- Timeline lịch sử trạng thái (OrderStatusHistories) -->
+                <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                    <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                        <i class="bi bi-clock-history text-danger me-2"></i>Lịch Sử Trạng Thái
+                    </h5>
+
+                    @if (Model.OrderStatusHistories != null && Model.OrderStatusHistories.Any())
+                    {
+                        <div class="timeline position-relative ps-3" style="border-left: 2px solid #dee2e6; margin-left: 10px;">
+                            @foreach (var history in Model.OrderStatusHistories.OrderByDescending(h => h.ChangedAt))
+                            {
+                                <div class="mb-4 position-relative">
+                                    <div class="position-absolute rounded-circle bg-danger" style="width: 12px; height: 12px; left: -22px; top: 4px;"></div>
+                                    <div class="fw-bold text-dark small">@history.NewStatus</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">@history.ChangedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</div>
+                                    @if (!string.IsNullOrWhiteSpace(history.Note))
+                                    {
+                                        <div class="small text-secondary mt-1">@history.Note</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted small">Chưa có lịch sử trạng thái cho đơn hàng này.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

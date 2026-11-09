@@ -112,6 +112,22 @@ namespace Happy_Cup.Controllers
         }
 
         // =====================================
+        // 6.1. XÁC NHẬN THU TIỀN TẠI QUẦY (CASH)
+        // POST: /Staff/ConfirmCash/1
+        // =====================================
+
+        [HttpPost("ConfirmCash/{id:int}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmCash(int id)
+        {
+            return await ExecuteOrderActionAsync(
+                id,
+                staffId => _staffService.ConfirmCashCounterPaymentAsync(
+                    id, staffId),
+                "Đã xác nhận thu tiền mặt tại quầy thành công.");
+        }
+
+        // =====================================
         // 7. GIAO DIỆN PHÂN CÔNG SHIPPER
         // GET: /Staff/AssignShipper/1
         // =====================================
