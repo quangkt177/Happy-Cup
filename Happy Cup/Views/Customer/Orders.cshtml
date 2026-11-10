@@ -1,84 +1,138 @@
-﻿@model IEnumerable<Models.Order>
+@model IEnumerable<Models.Order>
 
 @{
     ViewData["Title"] = "Lịch sử mua hàng";
 }
 
-<div class="container py-5">
+<div class="container py-5" style="max-width: 900px;">
 
-    <h2>Lịch sử đơn hàng</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 fw-bold text-dark mb-0">
+            <i class="bi bi-clock-history text-danger me-2"></i>Lịch Sử Đơn Hàng
+        </h2>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-danger btn-sm rounded-pill">
+            <i class="bi bi-cup-hot me-1"></i> Đặt món mới
+        </a>
+    </div>
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success">@TempData["Success"]</div>
+        <div class="alert alert-success border-0 rounded-3 mb-3">
+            <i class="bi bi-check-circle-fill me-1"></i> @TempData["Success"]
+        </div>
     }
 
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger">@TempData["Error"]</div>
+        <div class="alert alert-danger border-0 rounded-3 mb-3">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> @TempData["Error"]
+        </div>
     }
 
     @if (!Model.Any())
     {
-        <div class="alert alert-info">
-            Bạn chưa có đơn hàng nào.
+        <div class="alert alert-info border-0 rounded-4 p-4 text-center">
+            <i class="bi bi-bag-x fs-1 text-info d-block mb-2"></i>
+            <h5>Bạn chưa có đơn hàng nào</h5>
+            <p class="text-muted mb-3">Hãy dạo quanh thực đơn và chọn cho mình thức uống yêu thích nhé!</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-danger rounded-pill px-4">
+                Khám phá thực đơn
+            </a>
         </div>
     }
 
     @foreach (var order in Model)
     {
-        <div class="card mb-4">
+        var isPaid = order.PaymentStatus == "PAID";
+        var isPickup = order.OrderType == "PICKUP";
 
-            <div class="card-header d-flex justify-content-between">
-                <strong>Đơn hàng: @order.OrderCode</strong>
-                <span>@order.OrderStatus</span>
+        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <span class="text-muted small">Đơn hàng:</span>
+                    <strong class="text-danger ms-1">#@order.OrderCode</strong>
+                    <span class="badge @(isPickup ? "bg-info text-dark" : "bg-secondary") ms-2">
+                        @(isPickup ? "Take Away" : "Delivery")
+                    </span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    @if (isPaid)
+                    {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Đã thanh toán</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Chưa thanh toán</span>
+                    }
+                    <span class="badge bg-danger">@order.OrderStatus</span>
+                </div>
             </div>
 
-            <div class="card-body">
-
-                <p>Ngày đặt: @order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
-
-                <p>
-                    Tổng tiền:
-                    <strong>
-                        @order.TotalAmount?.ToString("N0") VNĐ
-                    </strong>
-                </p>
-
-                <hr />
-
-                @foreach (var item in order.OrderItems)
-                {
-                    <div class="d-flex justify-content-between mb-3">
-
-                        <div>
-                            <strong>@item.ProductName</strong>
-                            <p class="mb-1">
-                                Size: @item.SizeCode |
-                                Số lượng: @item.Quantity
-                            </p>
-                        </div>
-
-                        <div>
-                            @if (item.Review == null &&
-                                order.OrderStatus == "COMPLETED")
-                            {
-                                <a asp-action="Review"
-                                   asp-route-orderItemId="@item.OrderItemId"
-                                   class="btn btn-warning btn-sm">
-                                    Đánh giá
-                                </a>
-                            }
-                            else if (item.Review != null)
-                            {
-                                <span class="text-success">
-                                    Đã đánh giá (@item.Review.Rating/5 sao)
-                                </span>
-                            }
-                        </div>
-
+            <div class="card-body p-4">
+                <div class="row g-2 mb-3 text-muted small">
+                    <div class="col-sm-6">
+                        <i class="bi bi-calendar3 me-1"></i> Ngày đặt: @order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
                     </div>
-                }
+                    <div class="col-sm-6 text-sm-end">
+                        <i class="bi bi-wallet2 me-1"></i> Thanh toán: <strong>@order.PaymentMethod</strong>
+                    </div>
+                </div>
+
+                <hr class="my-2" />
+
+                <!-- Danh sách món tóm tắt -->
+                <div class="py-2">
+                    @foreach (var item in order.OrderItems)
+                    {
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <div>
+                                <span class="fw-bold text-dark">@item.Quantity x @item.ProductName</span>
+                                <span class="badge bg-light text-dark border ms-1">Size @item.SizeCode</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-muted small">@((item.UnitPrice * item.Quantity).ToString("#,##0")) ₫</span>
+                                @if (item.Review == null && order.OrderStatus == "COMPLETED")
+                                {
+                                    <a asp-action="Review"
+                                       asp-route-orderItemId="@item.OrderItemId"
+                                       class="btn btn-warning btn-sm py-0 px-2" style="font-size: 0.75rem;">
+                                        Đánh giá
+                                    </a>
+                                }
+                                else if (item.Review != null)
+                                {
+                                    <span class="text-success small" style="font-size: 0.75rem;">
+                                        <i class="bi bi-star-fill text-warning"></i> @item.Review.Rating/5
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Footer của card đơn hàng -->
+                <div class="d-flex justify-content-between align-items-center pt-3 flex-wrap gap-2">
+                    <div>
+                        <span class="text-muted small">Tổng tiền:</span>
+                        <strong class="text-danger fs-5 ms-1">
+                            @((order.TotalAmount ?? (order.Subtotal - order.DiscountAmount + order.DeliveryFee)).ToString("#,##0")) ₫
+                        </strong>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        @if (!isPaid && order.PaymentMethod == "VNPAY")
+                        {
+                            <a asp-controller="Payment" asp-action="RetryPayment" asp-route-id="@order.OrderId" class="btn btn-primary btn-sm rounded-pill px-3">
+                                <i class="bi bi-credit-card-2-front me-1"></i> Thanh toán VNPay
+                            </a>
+                        }
+
+                        <a asp-action="OrderDetails" asp-route-id="@order.OrderId" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                            <i class="bi bi-eye me-1"></i> Xem chi tiết
+                        </a>
+                    </div>
+                </div>
 
             </div>
         </div>

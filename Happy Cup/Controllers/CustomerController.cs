@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -338,7 +338,7 @@ namespace Happy_Cup.Controllers
         }
 
         // =====================================
-        // 4. ORDER HISTORY
+        // 4. ORDER HISTORY & DETAILS
         // =====================================
 
         [HttpGet]
@@ -354,6 +354,30 @@ namespace Happy_Cup.Controllers
                 .ToListAsync();
 
             return View(orders);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> OrderDetails(int id)
+        {
+            int userId = GetUserId();
+
+            var order = await _context.Orders
+                .Include(o => o.OrderItems)
+                    .ThenInclude(i => i.OrderItemToppings)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(i => i.Review)
+                .Include(o => o.Payments)
+                    .ThenInclude(p => p.PaymentTransactions)
+                .Include(o => o.OrderStatusHistories)
+                .Include(o => o.Delivery)
+                .FirstOrDefaultAsync(o => o.OrderId == id && o.UserId == userId);
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            return View(order);
         }
 
         // =====================================
