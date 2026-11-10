@@ -104,19 +104,19 @@
                                 <td>
                                     @if (u.RoleId == 2)
                                     {
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1">
-                                            <i class="bi bi-person-workspace me-1"></i> Nhân viên (STAFF)
+                                        <span class="badge-role-staff">
+                                            <i class="bi bi-person-workspace"></i> Nhân viên (STAFF)
                                         </span>
                                     }
                                     else if (u.RoleId == 3)
                                     {
-                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1">
-                                            <i class="bi bi-bicycle me-1"></i> Giao hàng (SHIPPER)
+                                        <span class="badge-role-shipper">
+                                            <i class="bi bi-bicycle"></i> Giao hàng (SHIPPER)
                                         </span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary-subtle text-secondary px-3 py-1">
+                                        <span class="badge-role-other">
                                             @(u.Role?.RoleName ?? "Khác")
                                         </span>
                                     }

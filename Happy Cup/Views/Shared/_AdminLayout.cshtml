@@ -170,10 +170,13 @@
 
         /* Fix Bootstrap Modal Layering */
         .modal {
-            z-index: 1060 !important;
+            z-index: 1065 !important;
         }
         .modal-backdrop {
             z-index: 1050 !important;
+        }
+        .modal-dialog {
+            margin-top: 5rem !important;
         }
 
         /* Cards & Components (Design.md Default Card: 8px radius, flat base) */
@@ -276,6 +279,55 @@
             background-color: #FEF3D6;
             color: #B45309;
         }
+
+        .badge-role-staff {
+            background-color: #E0F2FE !important;
+            color: #0369A1 !important;
+            border: 1px solid #BAE6FD !important;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 5px 12px;
+            border-radius: var(--rounded-full);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-role-shipper {
+            background-color: #FEF3C7 !important;
+            color: #B45309 !important;
+            border: 1px solid #FDE68A !important;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 5px 12px;
+            border-radius: var(--rounded-full);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-role-other {
+            background-color: #F3F4F6 !important;
+            color: #4B5563 !important;
+            border: 1px solid #E5E7EB !important;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 5px 12px;
+            border-radius: var(--rounded-full);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Fallbacks for Bootstrap 5.3 utilities missing in Bootstrap 5.1 */
+        .bg-primary-subtle { background-color: #E0F2FE !important; }
+        .bg-warning-subtle { background-color: #FEF3C7 !important; }
+        .bg-danger-subtle { background-color: #FCE8E8 !important; }
+        .bg-secondary-subtle { background-color: #F3F4F6 !important; }
+        .text-warning-emphasis { color: #B45309 !important; }
+        .border-primary-subtle { border-color: #BAE6FD !important; }
+        .border-warning-subtle { border-color: #FDE68A !important; }
+        .border-secondary-subtle { border-color: #E5E7EB !important; }
 
         /* Buttons (Design.md Pill Shape) */
         .btn-brand {
@@ -500,6 +552,14 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Tự động chuyển tất cả Modal ra ngoài thẻ <body> để không bao giờ bị dính lỗi Stacking Context hoặc bị modal-backdrop xám đè lên
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll('.modal').forEach(function (modalEl) {
+                document.body.appendChild(modalEl);
+            });
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
