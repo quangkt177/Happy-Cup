@@ -68,6 +68,23 @@
                         <input type="hidden" name="ProductId" value="@Model.Product.ProductId" />
 
                         <h1 class="h2 fw-bold text-dark mb-2">@Model.Product.ProductName</h1>
+                        <a href="#reviews" class="d-inline-flex align-items-center gap-2 mb-2 text-decoration-none small">
+                            @if (Model.Reviews.Any())
+                            {
+                                <span class="text-warning">
+                                    @for (int s = 1; s <= 5; s++)
+                                    {
+                                        <i class="bi @(s <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </span>
+                                <span class="fw-semibold text-dark">@Model.AverageRating.ToString("0.0")</span>
+                                <span class="text-muted">(@Model.Reviews.Count đánh giá)</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted"><i class="bi bi-star"></i> Chưa có đánh giá</span>
+                            }
+                        </a>
                         <p class="text-muted mb-3">
                             @(string.IsNullOrEmpty(Model.Product.Description) ? "Thưởng thức hương vị đậm đà nguyên bản được tuyển chọn từ vùng cao nguyên đất đỏ, pha chế tỉ mỉ từng giọt." : Model.Product.Description)
                         </p>
@@ -257,6 +274,77 @@
                     </form>
                 </div>
             </div>
+        </div>
+
+        <!-- Reviews Section -->
+        <div id="reviews" class="bg-white rounded-3 shadow-sm p-4 p-lg-5 mb-5 border">
+            <h3 class="h4 fw-bold text-dark mb-4">
+                <i class="bi bi-chat-square-heart text-danger me-1"></i> Đánh giá sản phẩm
+            </h3>
+
+            @if (!Model.Reviews.Any())
+            {
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-star fs-1 d-block mb-2"></i>
+                    Chưa có đánh giá nào cho sản phẩm này.
+                </div>
+            }
+            else
+            {
+                <div class="row g-4 align-items-center mb-4 pb-4 border-bottom">
+                    <div class="col-md-3 text-center">
+                        <div class="display-5 fw-bold text-danger">@Model.AverageRating.ToString("0.0")</div>
+                        <div class="text-warning fs-5">
+                            @for (int s = 1; s <= 5; s++)
+                            {
+                                <i class="bi @(s <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                            }
+                        </div>
+                        <div class="small text-muted">@Model.Reviews.Count đánh giá</div>
+                    </div>
+                    <div class="col-md-9">
+                        @for (int star = 5; star >= 1; star--)
+                        {
+                            var count = Model.Reviews.Count(r => r.Rating == star);
+                            var percent = count * 100 / Model.Reviews.Count;
+                            <div class="d-flex align-items-center gap-2 mb-1 small">
+                                <span class="text-nowrap" style="width: 48px;">@star <i class="bi bi-star-fill text-warning"></i></span>
+                                <div class="progress flex-grow-1" style="height: 8px;">
+                                    <div class="progress-bar bg-warning" style="width: @percent%;"></div>
+                                </div>
+                                <span class="text-muted text-end" style="width: 32px;">@count</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @foreach (var review in Model.Reviews)
+                {
+                    <div class="d-flex gap-3 py-3 border-bottom">
+                        <div class="rounded-circle bg-danger text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 44px; height: 44px;">
+                            @(string.IsNullOrEmpty(review.User?.FullName) ? "?" : review.User.FullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper())
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap justify-content-between gap-2">
+                                <span class="fw-semibold text-dark">@(review.User?.FullName ?? "Khách hàng")</span>
+                                <span class="small text-muted">@review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                            <div class="text-warning small mb-1">
+                                @for (int s = 1; s <= 5; s++)
+                                {
+                                    <i class="bi @(s <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                }
+                                <span class="text-muted ms-2">Size @review.OrderItem.SizeCode</span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(review.Comment))
+                            {
+                                <p class="mb-0 text-dark">@review.Comment</p>
+                            }
+                        </div>
+                    </div>
+                }
+            }
         </div>
 
         <!-- Related Products Section -->

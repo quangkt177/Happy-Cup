@@ -127,12 +127,21 @@ namespace Services
                 .Take(4)
                 .ToListAsync();
 
+            // Đánh giá được gắn với OrderItem, nên lấy các review có OrderItem thuộc sản phẩm này
+            var reviews = await _context.Reviews
+                .Include(r => r.User)
+                .Include(r => r.OrderItem)
+                .Where(r => r.OrderItem.ProductId == id)
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
+
             return new ProductDetailViewModel
             {
                 Product = product,
                 Variants = product.ProductVariants.OrderBy(v => v.Price).ToList(),
                 AvailableToppings = toppings,
-                RelatedProducts = relatedProducts
+                RelatedProducts = relatedProducts,
+                Reviews = reviews
             };
         }
     }
