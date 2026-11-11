@@ -1,9 +1,21 @@
 @model Models.Order
 @{
     ViewData["Title"] = "Đặt Hàng Thành Công - EZ Coffee";
+
+    var isPaid = Model.PaymentStatus == "PAID";
+    var paymentMethodText = Model.PaymentMethod switch
+    {
+        "VNPAY" => "Thanh toán trực tuyến VNPay",
+        "CASH_COUNTER" => "Tiền mặt tại quầy (CASH)",
+        _ => "Tiền mặt khi nhận hàng (COD)"
+    };
+
+    var orderTypeText = Model.OrderType == "PICKUP"
+        ? "Đến lấy tại quầy (Take Away - ASAP)"
+        : "Giao hàng tận nơi (Delivery)";
 }
 
-<div class="py-5">
+<div class="py-5" style="background-color: #f8f9fa; min-height: 85vh;">
     <div class="ez-container" style="max-width: 800px;">
         <div class="card border-0 shadow rounded-4 bg-white p-4 p-md-5 text-center">
             <div class="mb-3">
@@ -14,8 +26,15 @@
 
             <h1 class="h3 fw-bold text-dark mb-2">Đặt Hàng Thành Công!</h1>
             <p class="text-muted mb-4">
-                Cảm ơn bạn đã lựa chọn <strong>EZ Coffee</strong>. Đơn hàng của bạn đã được gửi đến quầy pha chế và nhân viên sẽ xử lý ngay lập tức.
+                Cảm ơn bạn đã lựa chọn <strong>EZ Coffee</strong>. Đơn hàng của bạn đã được tiếp nhận và nhân viên pha chế sẽ xử lý ngay lập tức.
             </p>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success border-0 rounded-3 mb-4">
+                    <i class="bi bi-check-circle-fill me-1"></i> @TempData["Success"]
+                </div>
+            }
 
             <!-- Order Highlight Box -->
             <div class="p-3 bg-light rounded-3 mb-4 text-start border">
@@ -28,31 +47,74 @@
                         <span class="text-muted small">Thời gian đặt:</span>
                         <div class="fw-semibold text-dark">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
                     </div>
+
                     <div class="col-12"><hr class="my-2" /></div>
+
+                    <div class="col-sm-6">
+                        <span class="text-muted small">Hình thức nhận hàng:</span>
+                        <div class="fw-semibold text-dark">
+                            <i class="bi @(Model.OrderType == "PICKUP" ? "bi-cup-hot" : "bi-truck") text-danger me-1"></i>
+                            @orderTypeText
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 text-sm-end">
+                        <span class="text-muted small">Trạng thái đơn:</span>
+                        <div><span class="badge bg-primary px-3 py-2 rounded-pill">@Model.OrderStatus</span></div>
+                    </div>
+
+                    <div class="col-12"><hr class="my-2" /></div>
+
                     <div class="col-sm-6">
                         <span class="text-muted small">Phương thức thanh toán:</span>
                         <div class="fw-semibold text-dark">
-                            <i class="bi bi-cash-coin text-success me-1"></i> Tiền mặt khi nhận hàng (COD)
+                            <i class="bi @(Model.PaymentMethod == "VNPAY" ? "bi-qr-code text-primary" : "bi-cash-coin text-success") me-1"></i>
+                            @paymentMethodText
                         </div>
                     </div>
                     <div class="col-sm-6 text-sm-end">
                         <span class="text-muted small">Trạng thái thanh toán:</span>
-                        <div><span class="badge bg-warning text-dark fw-bold">Chưa thanh toán (Thu khi nhận)</span></div>
+                        <div>
+                            @if (isPaid)
+                            {
+                                <span class="badge bg-success px-3 py-2 rounded-pill">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Đã thanh toán
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                    <i class="bi bi-clock-fill me-1"></i> Chưa thanh toán
+                                </span>
+                            }
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Receiver Details -->
+            <!-- Receiver Details / Store Info -->
             <div class="card border-0 bg-light p-3 rounded-3 text-start mb-4">
                 <h2 class="h6 fw-bold text-dark mb-2 border-bottom pb-2">
-                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> Thông Tin Nhận Hàng
+                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                    @(Model.OrderType == "PICKUP" ? "Thông Tin Nhận Món Tại Quầy" : "Thông Tin Giao Hàng")
                 </h2>
                 <div class="small mb-1">
-                    <span class="text-muted">Người nhận:</span> <strong>@Model.CustomerName</strong> (@Model.CustomerPhone)
+                    <span class="text-muted">Người đặt / nhận:</span> <strong>@Model.CustomerName</strong> (@Model.CustomerPhone)
                 </div>
-                <div class="small mb-1">
-                    <span class="text-muted">Địa chỉ:</span> @Model.DeliveryAddress
-                </div>
+
+                @if (Model.OrderType == "PICKUP")
+                {
+                    <div class="small mb-1 text-primary">
+                        <span class="text-muted">Địa chỉ cửa hàng:</span> <strong>EZ Coffee - 123 Đường Cà Phê, Quận 1, TP.HCM (Nhận ASAP)</strong>
+                    </div>
+                }
+                else
+                {
+                    <div class="small mb-1">
+                        <span class="text-muted">Địa chỉ nhận hàng:</span> @Model.DeliveryAddress
+                    </div>
+                }
+
                 @if (!string.IsNullOrWhiteSpace(Model.CustomerNote))
                 {
                     <div class="small fst-italic text-muted">
@@ -92,29 +154,62 @@
                         <span>Tạm tính:</span>
                         <span>@Model.Subtotal.ToString("#,##0") ₫</span>
                     </div>
+
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <div class="d-flex justify-content-between small text-success mb-1">
+                            <span>Giảm giá khuyến mãi:</span>
+                            <span class="fw-bold">-@Model.DiscountAmount.ToString("#,##0") ₫</span>
+                        </div>
+                    }
+
                     <div class="d-flex justify-content-between small text-muted mb-2">
                         <span>Phí giao hàng:</span>
                         <span>@(Model.DeliveryFee == 0 ? "Miễn phí" : Model.DeliveryFee.ToString("#,##0") + " ₫")</span>
                     </div>
                     <hr class="my-2" />
                     <div class="d-flex justify-content-between align-items-baseline">
-                        <span class="fw-bold text-dark">Tổng tiền cần thanh toán:</span>
-                        <span class="fs-5 fw-bold text-danger">@((Model.Subtotal + Model.DeliveryFee - Model.DiscountAmount).ToString("#,##0")) ₫</span>
+                        <span class="fw-bold text-dark">Tổng thanh toán:</span>
+                        <span class="fs-4 fw-bold text-danger">
+                            @((Model.Subtotal + Model.DeliveryFee - Model.DiscountAmount).ToString("#,##0")) ₫
+                        </span>
                     </div>
                 </div>
             </div>
 
+            <!-- Nếu VNPay mà chưa thanh toán thành công -> Hiện nút thanh toán ngay -->
+            @if (!isPaid && Model.PaymentMethod == "VNPAY")
+            {
+                <div class="alert alert-warning border-0 rounded-3 mb-4 text-start">
+                    <i class="bi bi-exclamation-circle-fill me-1"></i>
+                    Đơn hàng chưa hoàn tất thanh toán VNPay. Bạn có thể nhấn nút bên dưới để thực hiện thanh toán lại.
+                </div>
+            }
+
             <!-- Actions -->
             <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
-                @if (User.Identity?.IsAuthenticated == true)
+                @if (!isPaid && Model.PaymentMethod == "VNPAY")
                 {
-                    <a asp-controller="Customer" asp-action="Orders" class="btn btn-danger btn-lg px-4 fw-semibold">
-                        <i class="bi bi-clock-history me-1"></i> Theo dõi đơn hàng
+                    <a asp-controller="Payment" asp-action="RetryPayment" asp-route-id="@Model.OrderId" class="btn btn-primary btn-lg px-4 fw-semibold">
+                        <i class="bi bi-credit-card-2-front me-1"></i> Thanh toán VNPay ngay
                     </a>
                 }
-                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4 fw-semibold">
-                    <i class="bi bi-cup-hot me-1"></i> Tiếp tục chọn món
-                </a>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Customer" asp-action="OrderDetails" asp-route-id="@Model.OrderId" class="btn btn-danger btn-lg px-4 fw-semibold">
+                        <i class="bi bi-receipt me-1"></i> Xem chi tiết & Lịch sử đơn
+                    </a>
+                    <a asp-controller="Customer" asp-action="Orders" class="btn btn-outline-secondary btn-lg px-4 fw-semibold">
+                        <i class="bi bi-clock-history me-1"></i> Danh sách đơn hàng
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4 fw-semibold">
+                        <i class="bi bi-cup-hot me-1"></i> Tiếp tục chọn món
+                    </a>
+                }
             </div>
         </div>
     </div>
@@ -122,7 +217,6 @@
 
 @section Scripts {
     <script>
-        // Cập nhật số lượng giỏ hàng trên tất cả badge về 0 sau khi hoàn tất đặt hàng
         if (window.updateCartBadge) {
             window.updateCartBadge(0);
         }

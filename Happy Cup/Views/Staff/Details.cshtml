@@ -283,6 +283,23 @@
                         </form>
                     }
 
+                    @if (Model.OrderType == "PICKUP" && Model.PaymentMethod == "CASH_COUNTER" && Model.PaymentStatus != "PAID")
+                    {
+                        <form asp-controller="Staff"
+                              asp-action="ConfirmCash"
+                              asp-route-id="@Model.OrderId"
+                              method="post"
+                              class="mb-3">
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-success action-btn w-100"
+                                    onclick="return confirm('Xác nhận đã thu đủ tiền mặt từ khách hàng?')">
+                                <i class="bi bi-cash-stack me-1"></i> Thu tiền mặt tại quầy (CASH)
+                            </button>
+                        </form>
+                    }
+
                     @if (Model.OrderStatus == "READY_FOR_PICKUP"
                         && Model.OrderType == "PICKUP")
                     {

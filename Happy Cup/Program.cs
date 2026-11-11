@@ -27,6 +27,7 @@ namespace Happy_Cup
             // Business Services
             builder.Services.AddScoped<IProductService, ProductService>();
             builder.Services.AddScoped<ICartService, CartService>();
+            builder.Services.AddScoped<IVnPaymentService, VnPaymentService>();
 
             // Repository & Service
             builder.Services.AddScoped<IAdminRepository, AdminRepository>();

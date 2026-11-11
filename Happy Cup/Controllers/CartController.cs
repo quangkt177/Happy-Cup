@@ -18,16 +18,19 @@ namespace Happy_Cup.Controllers
     {
         private readonly ICartService _cartService;
         private readonly CoffeeGoDbContext _context;
+        private readonly IVnPaymentService _vnPaymentService;
         private readonly ILogger<CartController> _logger;
         private const string GuestCartCookieName = "ez_guest_cart_token";
 
         public CartController(
             ICartService cartService,
             CoffeeGoDbContext context,
+            IVnPaymentService vnPaymentService,
             ILogger<CartController> logger)
         {
             _cartService = cartService;
             _context = context;
+            _vnPaymentService = vnPaymentService;
             _logger = logger;
         }
 
@@ -212,6 +215,84 @@ namespace Happy_Cup.Controllers
             return View(cart);
         }
 
+        public class CheckCouponDto
+        {
+            public string Code { get; set; } = string.Empty;
+        }
+
+        // POST: /Cart/CheckCoupon (AJAX kiểm tra mã giảm giá)
+        [HttpPost]
+        public async Task<IActionResult> CheckCoupon([FromBody] CheckCouponDto req)
+        {
+            if (string.IsNullOrWhiteSpace(req?.Code))
+            {
+                return Json(new { success = false, message = "Vui lòng nhập mã giảm giá." });
+            }
+
+            var userId = GetCurrentUserId();
+            var guestToken = userId.HasValue ? (Guid?)null : GetOrCreateGuestToken();
+            var cart = await _cartService.GetCartAsync(userId, guestToken);
+
+            if (!cart.Items.Any())
+            {
+                return Json(new { success = false, message = "Giỏ hàng của bạn đang trống." });
+            }
+
+            var code = req.Code.Trim().ToUpper();
+            var now = DateTime.UtcNow;
+
+            var promo = await _context.Promotions
+                .FirstOrDefaultAsync(p => p.Code.ToUpper() == code);
+
+            if (promo == null || !promo.IsActive)
+            {
+                return Json(new { success = false, message = "Mã giảm giá không tồn tại hoặc đã ngừng áp dụng." });
+            }
+
+            if (now < promo.StartAt || now > promo.EndAt)
+            {
+                return Json(new { success = false, message = "Mã giảm giá này hiện không trong thời gian diễn ra sự kiện." });
+            }
+
+            if (promo.UsageLimit.HasValue && promo.UsedCount >= promo.UsageLimit.Value)
+            {
+                return Json(new { success = false, message = "Mã giảm giá đã hết lượt sử dụng." });
+            }
+
+            if (cart.SubTotal < promo.MinOrderAmount)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = $"Đơn hàng cần đạt tối thiểu {promo.MinOrderAmount:N0} ₫ để áp dụng mã này (Hiện tại: {cart.SubTotal:N0} ₫)."
+                });
+            }
+
+            decimal discount = 0;
+            if (promo.DiscountType == "PERCENT")
+            {
+                discount = Math.Round(cart.SubTotal * promo.DiscountValue / 100m, 0);
+                if (promo.MaxDiscount.HasValue && discount > promo.MaxDiscount.Value)
+                {
+                    discount = promo.MaxDiscount.Value;
+                }
+            }
+            else
+            {
+                discount = Math.Min(promo.DiscountValue, cart.SubTotal);
+            }
+
+            return Json(new
+            {
+                success = true,
+                code = promo.Code,
+                discountType = promo.DiscountType,
+                discountAmount = discount,
+                discountFormatted = discount.ToString("#,##0") + " ₫",
+                message = $"Áp dụng thành công! Đơn hàng được giảm {discount:N0} ₫"
+            });
+        }
+
         // POST: /Cart/PlaceOrder
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -227,6 +308,10 @@ namespace Happy_Cup.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            // Xử lý loại đơn hàng: PICKUP hoặc DELIVERY
+            var isPickup = string.Equals(model.OrderType, "PICKUP", StringComparison.OrdinalIgnoreCase);
+            var orderType = isPickup ? "PICKUP" : "DELIVERY";
+
             if (string.IsNullOrWhiteSpace(model.CustomerName))
             {
                 ModelState.AddModelError(nameof(model.CustomerName), "Vui lòng nhập họ và tên người nhận.");
@@ -235,9 +320,27 @@ namespace Happy_Cup.Controllers
             {
                 ModelState.AddModelError(nameof(model.CustomerPhone), "Vui lòng nhập số điện thoại người nhận.");
             }
-            if (string.IsNullOrWhiteSpace(model.DeliveryAddress))
+
+            if (!isPickup && string.IsNullOrWhiteSpace(model.DeliveryAddress))
             {
-                ModelState.AddModelError(nameof(model.DeliveryAddress), "Vui lòng nhập địa chỉ giao hàng chi tiết.");
+                ModelState.AddModelError(nameof(model.DeliveryAddress), "Đơn hàng giao tận nơi (Delivery) cần có địa chỉ chi tiết.");
+            }
+
+            // Kiểm tra phương thức thanh toán hợp lệ theo CK_OrderTypeFields
+            string paymentMethod = model.PaymentMethod?.Trim().ToUpper() ?? (isPickup ? "CASH_COUNTER" : "COD");
+            if (isPickup)
+            {
+                if (paymentMethod != "CASH_COUNTER" && paymentMethod != "VNPAY")
+                {
+                    paymentMethod = "CASH_COUNTER";
+                }
+            }
+            else
+            {
+                if (paymentMethod != "COD" && paymentMethod != "VNPAY")
+                {
+                    paymentMethod = "COD";
+                }
             }
 
             if (!ModelState.IsValid)
@@ -248,97 +351,195 @@ namespace Happy_Cup.Controllers
                 return View("Checkout", cart);
             }
 
-            // Tạo mã đơn hàng độc nhất
-            var orderCode = $"EZ{DateTime.UtcNow:yyMMddHHmmss}{Random.Shared.Next(100, 999)}";
-
-            var order = new Order
+            // Xử lý áp dụng mã giảm giá (Promotion) nếu có
+            decimal discount = 0;
+            int? promotionId = null;
+            if (!string.IsNullOrWhiteSpace(model.PromotionCode))
             {
-                OrderCode = orderCode,
-                UserId = userId,
-                CustomerName = model.CustomerName.Trim(),
-                CustomerPhone = model.CustomerPhone.Trim(),
-                OrderType = "DELIVERY",
-                OrderStatus = "PENDING",
-                DeliveryAddress = model.DeliveryAddress.Trim(),
-                Subtotal = cart.SubTotal,
-                DiscountAmount = 0,
-                DeliveryFee = cart.ShippingFee,
-                PaymentMethod = "COD",
-                PaymentStatus = "UNPAID",
-                CustomerNote = string.IsNullOrWhiteSpace(model.CustomerNote) ? null : model.CustomerNote.Trim(),
-                CreatedAt = DateTime.UtcNow
-            };
+                var cleanCode = model.PromotionCode.Trim().ToUpper();
+                var now = DateTime.UtcNow;
 
-            _context.Orders.Add(order);
-            await _context.SaveChangesAsync();
+                var promo = await _context.Promotions
+                    .FirstOrDefaultAsync(p => p.Code.ToUpper() == cleanCode && p.IsActive);
 
-            // Thêm các món trong đơn hàng
-            foreach (var item in cart.Items)
-            {
-                var orderItem = new OrderItem
+                if (promo != null && now >= promo.StartAt && now <= promo.EndAt)
                 {
-                    OrderId = order.OrderId,
-                    ProductId = item.ProductId > 0 ? item.ProductId : null,
-                    VariantId = item.VariantId > 0 ? item.VariantId : null,
-                    ProductName = item.ProductName,
-                    SizeCode = item.SizeCode,
-                    UnitPrice = item.UnitPrice,
-                    Quantity = item.Quantity,
-                    SugarLevel = item.SugarLevel,
-                    IceLevel = item.IceLevel,
-                    Note = item.Note
-                };
-
-                _context.OrderItems.Add(orderItem);
-                await _context.SaveChangesAsync();
-
-                if (item.Toppings != null && item.Toppings.Any())
-                {
-                    foreach (var top in item.Toppings)
+                    if ((promo.UsageLimit == null || promo.UsedCount < promo.UsageLimit) && cart.SubTotal >= promo.MinOrderAmount)
                     {
-                        var toppingItem = new OrderItemTopping
+                        if (promo.DiscountType == "PERCENT")
                         {
-                            OrderItemId = orderItem.OrderItemId,
-                            ToppingId = top.ToppingId > 0 ? top.ToppingId : null,
-                            ToppingName = top.ToppingName,
-                            UnitPrice = top.Price,
-                            Quantity = top.Quantity
-                        };
-                        _context.OrderItemToppings.Add(toppingItem);
+                            discount = Math.Round(cart.SubTotal * promo.DiscountValue / 100m, 0);
+                            if (promo.MaxDiscount.HasValue && discount > promo.MaxDiscount.Value)
+                            {
+                                discount = promo.MaxDiscount.Value;
+                            }
+                        }
+                        else
+                        {
+                            discount = Math.Min(promo.DiscountValue, cart.SubTotal);
+                        }
+
+                        discount = Math.Min(discount, cart.SubTotal);
+                        promotionId = promo.PromotionId;
+                        promo.UsedCount++;
                     }
-                    await _context.SaveChangesAsync();
                 }
             }
 
-            // Tạo bản ghi Payment COD trạng thái PENDING để thuận theo luồng Staff & Shipper thu tiền
-            var payment = new Payment
+            decimal deliveryFee = isPickup ? 0 : cart.ShippingFee;
+
+            // Bắt đầu Transaction đảm bảo tính toàn vẹn tuyệt đối
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            try
             {
-                OrderId = order.OrderId,
-                PaymentMethod = "COD",
-                Amount = cart.TotalAmount,
-                Status = "PENDING",
-                CreatedAt = DateTime.UtcNow
-            };
-            _context.Payments.Add(payment);
+                // Tạo mã đơn hàng độc nhất
+                var orderCode = $"EZ{DateTime.UtcNow:yyMMddHHmmss}{Random.Shared.Next(100, 999)}";
 
-            // Ghi nhận lịch sử trạng thái ban đầu của đơn
-            var history = new OrderStatusHistory
+                var order = new Order
+                {
+                    OrderCode = orderCode,
+                    UserId = userId,
+                    CustomerName = model.CustomerName.Trim(),
+                    CustomerPhone = model.CustomerPhone.Trim(),
+                    OrderType = orderType,
+                    OrderStatus = "PENDING",
+                    DeliveryAddress = isPickup ? null : model.DeliveryAddress?.Trim(),
+                    Subtotal = cart.SubTotal,
+                    DiscountAmount = discount,
+                    DeliveryFee = deliveryFee,
+                    PromotionId = promotionId,
+                    PaymentMethod = paymentMethod,
+                    PaymentStatus = "UNPAID",
+                    CustomerNote = string.IsNullOrWhiteSpace(model.CustomerNote) ? null : model.CustomerNote.Trim(),
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _context.Orders.Add(order);
+                await _context.SaveChangesAsync();
+
+                // Thêm các món trong đơn hàng
+                foreach (var item in cart.Items)
+                {
+                    var orderItem = new OrderItem
+                    {
+                        OrderId = order.OrderId,
+                        ProductId = item.ProductId > 0 ? item.ProductId : null,
+                        VariantId = item.VariantId > 0 ? item.VariantId : null,
+                        ProductName = item.ProductName,
+                        SizeCode = item.SizeCode,
+                        UnitPrice = item.UnitPrice,
+                        Quantity = item.Quantity,
+                        SugarLevel = item.SugarLevel,
+                        IceLevel = item.IceLevel,
+                        Note = item.Note
+                    };
+
+                    _context.OrderItems.Add(orderItem);
+                    await _context.SaveChangesAsync();
+
+                    if (item.Toppings != null && item.Toppings.Any())
+                    {
+                        foreach (var top in item.Toppings)
+                        {
+                            var toppingItem = new OrderItemTopping
+                            {
+                                OrderItemId = orderItem.OrderItemId,
+                                ToppingId = top.ToppingId > 0 ? top.ToppingId : null,
+                                ToppingName = top.ToppingName,
+                                UnitPrice = top.Price,
+                                Quantity = top.Quantity
+                            };
+                            _context.OrderItemToppings.Add(toppingItem);
+                        }
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
+                // Nếu là đơn DELIVERY thì khởi tạo bản ghi Delivery chờ điều phối
+                if (!isPickup)
+                {
+                    var delivery = new Delivery
+                    {
+                        OrderId = order.OrderId,
+                        DeliveryFee = deliveryFee,
+                        DeliveryStatus = "WAITING"
+                    };
+                    _context.Deliveries.Add(delivery);
+                    await _context.SaveChangesAsync();
+                }
+
+                // Tính tổng tiền cần thanh toán
+                var payableAmount = order.Subtotal - order.DiscountAmount + order.DeliveryFee;
+                if (payableAmount < 0) payableAmount = 0;
+
+                // Tạo bản ghi Payment
+                var payment = new Payment
+                {
+                    OrderId = order.OrderId,
+                    PaymentMethod = paymentMethod,
+                    Amount = payableAmount,
+                    Status = "PENDING",
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.Payments.Add(payment);
+                await _context.SaveChangesAsync();
+
+                // Ghi nhận lịch sử trạng thái khởi tạo
+                string note;
+                if (isPickup)
+                {
+                    note = paymentMethod == "VNPAY"
+                        ? "Khách hàng đặt đơn Take Away (ASAP), thanh toán trực tuyến qua VNPay"
+                        : "Khách hàng đặt đơn Take Away (ASAP), thanh toán tiền mặt tại quầy";
+                }
+                else
+                {
+                    note = paymentMethod == "VNPAY"
+                        ? "Khách hàng đặt đơn Delivery, thanh toán trực tuyến qua VNPay"
+                        : "Khách hàng đặt đơn Delivery, thanh toán tiền mặt khi nhận hàng (COD)";
+                }
+
+                var history = new OrderStatusHistory
+                {
+                    OrderId = order.OrderId,
+                    OldStatus = null,
+                    NewStatus = "PENDING",
+                    ChangedByUserId = userId,
+                    Note = note,
+                    ChangedAt = DateTime.UtcNow
+                };
+                _context.OrderStatusHistories.Add(history);
+                await _context.SaveChangesAsync();
+
+                // Xóa giỏ hàng
+                await _cartService.ClearCartAsync(userId, guestToken);
+
+                // Commit toàn bộ Transaction
+                await transaction.CommitAsync();
+
+                // Nếu chọn thanh toán VNPay -> Chuyển hướng tới cổng thanh toán VNPay
+                if (paymentMethod == "VNPAY")
+                {
+                    var vnpayUrl = _vnPaymentService.CreatePaymentUrl(
+                        HttpContext,
+                        order,
+                        payableAmount,
+                        $"Thanh toan don hang {order.OrderCode}");
+
+                    return Redirect(vnpayUrl);
+                }
+
+                // Nếu chọn COD hoặc CASH_COUNTER -> Chuyển hướng tới trang thông báo thành công
+                return RedirectToAction(nameof(OrderSuccess), new { orderCode = order.OrderCode });
+            }
+            catch (Exception ex)
             {
-                OrderId = order.OrderId,
-                OldStatus = null,
-                NewStatus = "PENDING",
-                ChangedByUserId = userId,
-                Note = "Khách hàng đặt đơn Delivery thanh toán tiền mặt khi nhận hàng (COD)",
-                ChangedAt = DateTime.UtcNow
-            };
-            _context.OrderStatusHistories.Add(history);
-
-            await _context.SaveChangesAsync();
-
-            // Xóa sạch giỏ hàng sau khi đặt thành công
-            await _cartService.ClearCartAsync(userId, guestToken);
-
-            return RedirectToAction(nameof(OrderSuccess), new { orderCode = order.OrderCode });
+                await transaction.RollbackAsync();
+                _logger.LogError(ex, "Lỗi xảy ra trong quá trình đặt hàng: {Message}", ex.Message);
+                TempData["Error"] = "Đã có lỗi xảy ra trong quá trình xử lý đơn hàng: " + ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
         }
 
         // GET: /Cart/OrderSuccess

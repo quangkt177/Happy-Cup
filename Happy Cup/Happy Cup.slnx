@@ -1,6 +1,0 @@
-<Solution>
-  <Project Path="../Models/Models.csproj" Id="40c23eec-b5ab-4c3d-b329-9b5ee830e9ce" />
-  <Project Path="../Repositories/Repositories.csproj" Id="bb20a1a4-360f-439f-9d09-4fbdef692de2" />
-  <Project Path="../Services/Services.csproj" Id="c4baa35e-2482-49b6-a3a6-753bdb97c7ec" />
-  <Project Path="Happy Cup.csproj" />
-</Solution>
