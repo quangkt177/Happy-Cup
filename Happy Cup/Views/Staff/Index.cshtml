@@ -286,28 +286,3 @@
         </div>
     </div>
 </div>
-
-<script>
-    const searchInput = document.getElementById("orderSearch");
-    const statusFilter = document.getElementById("statusFilter");
-
-    function filterOrders() {
-        const keyword = searchInput.value.toLowerCase().trim();
-        const status = statusFilter.value;
-
-        document.querySelectorAll("#ordersTable tr")
-            .forEach(row => {
-                const code = (row.dataset.code || "").toLowerCase();
-                const rowStatus = row.dataset.status || "";
-
-                const matchSearch = code.includes(keyword);
-                const matchStatus = !status || rowStatus === status;
-
-                row.style.display =
-                    matchSearch && matchStatus ? "" : "none";
-            });
-    }
-
-    searchInput.addEventListener("input", filterOrders);
-    statusFilter.addEventListener("change", filterOrders);
-</script>

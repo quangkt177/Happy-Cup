@@ -1,6 +1,7 @@
 @model Models.DTO.CartDto
 @{
     ViewData["Title"] = "Xác nhận đơn & Thanh toán - EZ Coffee";
+    var checkoutForm = ViewBag.CheckoutForm as Models.DTO.CheckoutViewModel ?? new Models.DTO.CheckoutViewModel();
 }
 
 <div class="py-4" style="background-color: #f8f9fa; min-height: 85vh;">
@@ -16,6 +17,7 @@
 
         <form method="post" asp-controller="Cart" asp-action="PlaceOrder" id="checkoutForm">
             @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "Vui lòng kiểm tra lại thông tin đặt hàng.", new { @class = "text-danger mb-4", role = "alert" })
 
             <div class="row g-4">
                 <!-- Cột trái: Phương thức nhận hàng, Thông tin & Phương thức thanh toán -->
@@ -30,7 +32,7 @@
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 col-12">
                                 <label class="p-3 border rounded-3 d-flex align-items-center gap-3 cursor-pointer w-100 h-100 order-type-card active border-danger bg-light" for="orderTypeDelivery" style="cursor: pointer;">
-                                    <input class="form-check-input mt-0" type="radio" name="OrderType" id="orderTypeDelivery" value="DELIVERY" checked>
+                                    <input class="form-check-input mt-0" type="radio" name="OrderType" id="orderTypeDelivery" value="DELIVERY" checked="@(checkoutForm.OrderType != "PICKUP")">
                                     <div>
                                         <div class="fw-bold text-dark"><i class="bi bi-truck text-danger me-1"></i> Giao hàng tận nơi</div>
                                         <div class="small text-muted">Giao đến tận tay qua đội ngũ Shipper</div>
@@ -39,7 +41,7 @@
                             </div>
                             <div class="col-md-6 col-12">
                                 <label class="p-3 border rounded-3 d-flex align-items-center gap-3 cursor-pointer w-100 h-100 order-type-card" for="orderTypePickup" style="cursor: pointer;">
-                                    <input class="form-check-input mt-0" type="radio" name="OrderType" id="orderTypePickup" value="PICKUP">
+                                    <input class="form-check-input mt-0" type="radio" name="OrderType" id="orderTypePickup" value="PICKUP" checked="@(checkoutForm.OrderType == "PICKUP")">
                                     <div>
                                         <div class="fw-bold text-dark"><i class="bi bi-cup-hot text-danger me-1"></i> Đến lấy tại quầy (Take Away)</div>
                                         <div class="small text-muted">Nhận ngay tại cửa hàng (ASAP)</div>
@@ -117,7 +119,7 @@
                                           name="CustomerNote" 
                                           class="form-control" 
                                           rows="2" 
-                                          placeholder="Ví dụ: Giao trước 12h, gọi trước khi đến, ít ngọt..."></textarea>
+                                          placeholder="Ví dụ: Giao trước 12h, gọi trước khi đến, ít ngọt...">@checkoutForm.CustomerNote</textarea>
                             </div>
                         </div>
                     </div>
@@ -131,7 +133,7 @@
                         <div class="d-flex flex-column gap-3" id="paymentMethodsContainer">
                             <!-- Thanh toán tiền mặt khi nhận hàng (COD) - Chỉ hiển thị khi là DELIVERY -->
                             <div class="form-check p-3 border rounded-3 bg-light-subtle shadow-sm payment-option" id="optCod">
-                                <input class="form-check-input" type="radio" name="PaymentMethod" id="cod" value="COD" checked>
+                                <input class="form-check-input" type="radio" name="PaymentMethod" id="cod" value="COD" checked="@(checkoutForm.PaymentMethod == "COD")">
                                 <label class="form-check-label fw-semibold text-dark ms-2 d-flex align-items-center flex-wrap gap-2 cursor-pointer w-100" for="cod">
                                     <i class="bi bi-cash-coin text-success fs-5"></i>
                                     <span>Thanh toán tiền mặt khi nhận hàng (COD)</span>
@@ -144,7 +146,7 @@
 
                             <!-- Thanh toán tiền mặt tại quầy (CASH_COUNTER) - Chỉ hiển thị khi là PICKUP -->
                             <div class="form-check p-3 border rounded-3 bg-light-subtle shadow-sm payment-option d-none" id="optCashCounter">
-                                <input class="form-check-input" type="radio" name="PaymentMethod" id="cashCounter" value="CASH_COUNTER">
+                                <input class="form-check-input" type="radio" name="PaymentMethod" id="cashCounter" value="CASH_COUNTER" checked="@(checkoutForm.PaymentMethod == "CASH_COUNTER")">
                                 <label class="form-check-label fw-semibold text-dark ms-2 d-flex align-items-center flex-wrap gap-2 cursor-pointer w-100" for="cashCounter">
                                     <i class="bi bi-shop-window text-success fs-5"></i>
                                     <span>Thanh toán tiền mặt tại quầy (CASH)</span>
@@ -157,7 +159,7 @@
 
                             <!-- Thanh toán trực tuyến VNPay -->
                             <div class="form-check p-3 border rounded-3 bg-white shadow-sm payment-option" id="optVnPay">
-                                <input class="form-check-input" type="radio" name="PaymentMethod" id="vnpay" value="VNPAY">
+                                <input class="form-check-input" type="radio" name="PaymentMethod" id="vnpay" value="VNPAY" checked="@(checkoutForm.PaymentMethod == "VNPAY")">
                                 <label class="form-check-label fw-semibold text-dark ms-2 d-flex align-items-center flex-wrap gap-2 cursor-pointer w-100" for="vnpay">
                                     <i class="bi bi-qr-code text-primary fs-5"></i>
                                     <span>Thanh toán trực tuyến (VNPay / Thẻ ATM / QR Code)</span>
@@ -209,6 +211,7 @@
                                 <input type="text" 
                                        id="voucherInput" 
                                        name="PromotionCode" 
+                                        value="@checkoutForm.PromotionCode"
                                        class="form-control text-uppercase" 
                                        placeholder="VD: WELCOME10, COFFEE15K" 
                                        autocomplete="off" />

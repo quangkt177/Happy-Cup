@@ -1,0 +1,15 @@
+{
+  "name": "ez-coffee",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:css && npm run build:vendor",
+    "build:css": "tailwindcss -i ./frontend/styles.css -o ./\"Happy Cup\"/wwwroot/css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./frontend/styles.css -o ./\"Happy Cup\"/wwwroot/css/tailwind.css --watch",
+    "build:vendor": "node frontend/copy-vendor.cjs"
+  },
+  "devDependencies": {
+    "@fontsource/roboto": "5.3.1",
+    "@microsoft/signalr": "8.0.7",
+    "tailwindcss": "3.4.17"
+  }
+}

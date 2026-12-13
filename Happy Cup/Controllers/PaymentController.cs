@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Models;
 using Repositories;
 using Services;
+using Happy_Cup.Security;
 
 namespace Happy_Cup.Controllers
 {
@@ -42,6 +43,7 @@ namespace Happy_Cup.Controllers
         public async Task<IActionResult> VnPayReturn()
         {
             var result = _vnPaymentService.ProcessCallback(Request.Query);
+            if (!result.IsSignatureValid) return BadRequest("Chữ ký thanh toán không hợp lệ.");
 
             if (string.IsNullOrEmpty(result.OrderCode))
             {
@@ -59,6 +61,10 @@ namespace Happy_Cup.Controllers
                 TempData["Error"] = $"Không tìm thấy đơn hàng {result.OrderCode} trong hệ thống.";
                 return RedirectToAction("Index", "Home");
             }
+
+            var expectedAmount = order.TotalAmount ?? (order.Subtotal - order.DiscountAmount + order.DeliveryFee);
+            if (order.PaymentMethod != "VNPAY" || result.Amount != expectedAmount)
+                return BadRequest("Thông tin thanh toán không khớp đơn hàng.");
 
             // Kiểm tra chống trùng: Nếu đơn đã được cập nhật PAID trước đó (vd do IPN hoặc reload)
             if (order.PaymentStatus == "PAID")
@@ -192,7 +198,7 @@ namespace Happy_Cup.Controllers
             }
 
             var expectedAmount = order.TotalAmount ?? (order.Subtotal - order.DiscountAmount + order.DeliveryFee);
-            if (result.Amount != expectedAmount)
+            if (order.PaymentMethod != "VNPAY" || result.Amount != expectedAmount)
             {
                 return Json(new { RspCode = "04", Message = "Invalid amount" });
             }
@@ -269,6 +275,8 @@ namespace Happy_Cup.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
+            if (!OrderAccess.CanRead(HttpContext, order)) return NotFound();
+            if (order.PaymentMethod != "VNPAY") return BadRequest("Đơn hàng không sử dụng VNPay.");
             if (order.PaymentStatus == "PAID")
             {
                 TempData["Success"] = "Đơn hàng này đã được thanh toán.";

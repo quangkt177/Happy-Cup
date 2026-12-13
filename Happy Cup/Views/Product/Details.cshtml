@@ -91,7 +91,7 @@
 
                         <!-- Price display -->
                         <div class="d-flex align-items-baseline gap-3 mb-4 p-3 rounded-3" style="background: var(--primary-light);">
-                            <span class="fs-2 fw-bold text-danger" id="displayUnitPrice">@defaultPrice.ToString("#,##0") ₫</span>
+                            <span class="fs-2 fw-bold text-primary-brand" id="displayUnitPrice">@defaultPrice.ToString("#,##0") ₫</span>
                             <span class="text-muted small text-decoration-line-through d-none" id="originalPrice"></span>
                             <span class="badge bg-warning text-dark px-2 py-1"><i class="bi bi-award-fill"></i> Hương vị chuẩn</span>
                         </div>
@@ -126,7 +126,7 @@
                                                    id="variant_@variant.VariantId" 
                                                    @isChecked />
                                             <div class="fw-bold">@sizeLabel</div>
-                                            <div class="small text-danger fw-semibold">@variant.Price.ToString("#,##0") ₫</div>
+                                            <div class="small text-primary-brand fw-semibold">@variant.Price.ToString("#,##0") ₫</div>
                                         </label>
                                     }
                                 }
@@ -207,7 +207,7 @@
                                                         @topping.ToppingName
                                                     </label>
                                                 </div>
-                                                <span class="text-danger small fw-bold">+@topping.Price.ToString("#,##0") ₫</span>
+                                                <span class="text-primary-brand small fw-bold">+@topping.Price.ToString("#,##0") ₫</span>
                                             </div>
                                         </div>
                                     }

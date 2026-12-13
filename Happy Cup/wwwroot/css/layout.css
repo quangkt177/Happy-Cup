@@ -329,8 +329,8 @@
 }
 
 .site-navbar .nav-link.active {
-    background-color: var(--buttonColorBundle, #005BD3); /* Active state info blue */
-    color: var(--color-surface) !important;
+    background-color: var(--color-surface);
+    color: var(--buttonColorBundle, #005BD3) !important;
     font-weight: 500;
     text-decoration: none;
 }

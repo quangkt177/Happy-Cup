@@ -11,12 +11,6 @@
                     <p>
                         Khởi nguồn từ niềm đam mê hạt cà phê Việt Nam, EZ COFFEE cam kết mang đến những trải nghiệm hương vị đậm đà, tinh tế và không gian thư giãn trọn vẹn nhất cho mọi khách hàng.
                     </p>
-                    <div class="d-flex gap-2">
-                        <a href="#" class="btn btn-sm btn-light border rounded-circle" style="width: 36px; height: 36px;" title="Facebook"><i class="bi bi-facebook text-primary"></i></a>
-                        <a href="#" class="btn btn-sm btn-light border rounded-circle" style="width: 36px; height: 36px;" title="Instagram"><i class="bi bi-instagram text-danger"></i></a>
-                        <a href="#" class="btn btn-sm btn-light border rounded-circle" style="width: 36px; height: 36px;" title="TikTok"><i class="bi bi-tiktok text-dark"></i></a>
-                        <a href="#" class="btn btn-sm btn-light border rounded-circle" style="width: 36px; height: 36px;" title="Youtube"><i class="bi bi-youtube text-danger"></i></a>
-                    </div>
                 </div>
 
                 <!-- Col 2: Categories -->
@@ -33,10 +27,8 @@
                     <h5 class="footer-title">HỖ TRỢ KHÁCH HÀNG</h5>
                     <ul class="footer-links">
                         <li><a asp-controller="Home" asp-action="Privacy"><i class="bi bi-chevron-right small"></i>Chính sách bảo mật</a></li>
-                        <li><a href="#terms"><i class="bi bi-chevron-right small"></i>Điều khoản sử dụng</a></li>
-                        <li><a href="#delivery"><i class="bi bi-chevron-right small"></i>Chính sách giao hàng tận nơi</a></li>
-                        <li><a href="#faq"><i class="bi bi-chevron-right small"></i>Câu hỏi thường gặp</a></li>
-                        <li><a href="#stores"><i class="bi bi-chevron-right small"></i>Hệ thống cửa hàng</a></li>
+                        <li><a asp-controller="Home" asp-action="Guide" asp-fragment="delivery"><i class="bi bi-chevron-right small"></i>Đặt hàng và giao nhận</a></li>
+                        <li><a asp-controller="Home" asp-action="Guide" asp-fragment="faq"><i class="bi bi-chevron-right small"></i>Câu hỏi thường gặp</a></li>
                     </ul>
                 </div>
 
@@ -66,7 +58,7 @@
                 &copy; @DateTime.Now.Year <strong>EZ COFFEE</strong>. All Rights Reserved.
             </div>
             <div class="text-muted">
-                Thiết kế hệ thống giao diện chuẩn Highlands Coffee Style - ASP.NET Core MVC
+                Một chút cà phê, một ngày thật khác.
             </div>
         </div>
     </div>

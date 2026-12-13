@@ -2,7 +2,7 @@
 @inject Services.ICartService CartService
 @{
     int? headerUserId = null;
-    var headerUserIdStr = User?.FindFirstValue(ClaimTypes.NameIdentifier);
+    var headerUserIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
     if (int.TryParse(headerUserIdStr, out var parsedHeaderUserId))
     {
         headerUserId = parsedHeaderUserId;
@@ -44,7 +44,7 @@
                     <input type="hidden" name="categoryId" value="@(Context.Request.Query["categoryId"])" />
                     <input type="hidden" name="sort" value="@(Context.Request.Query["sort"])" />
                     <input type="hidden" name="priceRange" value="@(Context.Request.Query["priceRange"])" />
-                    <input type="text" 
+                    <input type="search" aria-label="Tìm kiếm cà phê"
                            name="search" 
                            class="search-input" 
                            placeholder="Tìm kiếm cà phê yêu thích..."

@@ -4,23 +4,36 @@ using Microsoft.EntityFrameworkCore;
 
 using Repositories;
 using Services;
+using Happy_Cup.Hubs;
+using Happy_Cup.Realtime;
 
 namespace Happy_Cup
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            var builder = WebApplication.CreateBuilder(args.Where(arg => arg != "--initialize-database").ToArray());
 
             // MVC
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddScoped<OrderChangeBuffer>();
+            builder.Services.AddScoped<OrderSaveInterceptor>();
+            builder.Services.AddScoped<OrderTransactionInterceptor>();
+            builder.Services.AddScoped<PublishOrderChangesFilter>();
+            var mvc = builder.Services.AddControllersWithViews(options =>
+                options.Filters.AddService<PublishOrderChangesFilter>());
+            if (builder.Environment.IsDevelopment())
+                mvc.AddRazorRuntimeCompilation();
+            builder.Services.AddSignalR();
+            builder.Services.AddDistributedMemoryCache();
 
             // Database
-            builder.Services.AddDbContext<CoffeeGoDbContext>(options =>
+            builder.Services.AddDbContext<CoffeeGoDbContext>((services, options) =>
                 options.UseSqlServer(
                     builder.Configuration.GetConnectionString(
-                        "DefaultConnectionString")));
+                        "DefaultConnectionString"))
+                    .AddInterceptors(services.GetRequiredService<OrderSaveInterceptor>(),
+                        services.GetRequiredService<OrderTransactionInterceptor>()));
 
             builder.Services.AddHttpContextAccessor();
 
@@ -64,6 +77,11 @@ namespace Happy_Cup
             });
 
             var app = builder.Build();
+            if (args.Contains("--initialize-database"))
+            {
+                await Data.DatabaseInitializer.InitializeAsync(app.Services, app.Configuration);
+                return;
+            }
 
             // Error Handling
             if (!app.Environment.IsDevelopment())
@@ -86,6 +104,7 @@ namespace Happy_Cup
 
             // Attribute routes
             app.MapControllers();
+            app.MapHub<OrderHub>("/hubs/orders", options => options.CloseOnAuthenticationExpiration = true);
 
             // Default Route
             app.MapControllerRoute(

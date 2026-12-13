@@ -31,3 +31,41 @@ document.addEventListener('DOMContentLoaded', function () {
     // Đảm bảo số lượng giỏ hàng trên badge luôn đồng bộ
     window.updateCartBadge();
 });
+
+window.ezNotify = function (message) {
+    const notice = document.getElementById('ez-notice');
+    const text = document.getElementById('ez-notice-message');
+    if (!notice || !text) return;
+    text.textContent = message;
+    notice.hidden = false;
+};
+
+window.ezFilterOrders = function () {
+    const search = document.getElementById('orderSearch');
+    const status = document.getElementById('statusFilter');
+    if (!search || !status) return;
+    const keyword = search.value.toLowerCase().trim();
+    document.querySelectorAll('#ordersTable tr').forEach(row => {
+        row.hidden = !(row.dataset.code || '').toLowerCase().includes(keyword) ||
+            Boolean(status.value && row.dataset.status !== status.value);
+    });
+};
+['input', 'change'].forEach(name => document.addEventListener(name, event => {
+    if (event.target.matches('#orderSearch, #statusFilter')) window.ezFilterOrders();
+}));
+
+document.addEventListener('click', async function (event) {
+    if (event.target.closest('#ez-dismiss')) {
+        document.getElementById('ez-notice').hidden = true;
+        return;
+    }
+    const button = event.target.closest('[data-copy-voucher]');
+    if (!button) return;
+    const code = button.dataset.copyVoucher;
+    try {
+        await navigator.clipboard.writeText(code);
+        window.ezNotify('Đã sao chép mã ' + code + '. Áp dụng tại bước thanh toán.');
+    } catch {
+        window.ezNotify('Mã ưu đãi: ' + code + '. Bạn có thể nhập mã này tại bước thanh toán.');
+    }
+});

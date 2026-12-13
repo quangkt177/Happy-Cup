@@ -53,7 +53,8 @@ namespace Happy_Cup.Controllers
 
                 // 3. Khuyến mãi / Vouchers
                 viewModel.Promotions = await _context.Promotions
-                    .Where(p => p.IsActive)
+                    .Where(p => p.IsActive && p.StartAt <= DateTime.UtcNow && p.EndAt >= DateTime.UtcNow
+                        && (!p.UsageLimit.HasValue || p.UsedCount < p.UsageLimit.Value))
                     .OrderByDescending(p => p.DiscountValue)
                     .Take(4)
                     .ToListAsync();
@@ -61,6 +62,7 @@ namespace Happy_Cup.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Lỗi khi truy xuất dữ liệu từ CoffeeGoDbContext");
+                ViewData["CatalogUnavailable"] = true;
             }
 
             return View(viewModel);
@@ -70,6 +72,8 @@ namespace Happy_Cup.Controllers
         {
             return View();
         }
+
+        public IActionResult Guide() => View();
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

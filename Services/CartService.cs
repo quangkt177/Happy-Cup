@@ -199,7 +199,7 @@ namespace Services
 
             if (matchedItem != null)
             {
-                matchedItem.Quantity += Math.Max(1, dto.Quantity);
+                matchedItem.Quantity = Math.Min(100, matchedItem.Quantity + Math.Clamp(dto.Quantity, 1, 100));
             }
             else
             {
@@ -245,6 +245,7 @@ namespace Services
                 return false;
             }
 
+            if (delta is not (1 or -1) || cartItem.Quantity + delta > 100) return false;
             cartItem.Quantity += delta;
             if (cartItem.Quantity <= 0)
             {

@@ -12,7 +12,7 @@
     var displayImg = Model.ImageUrl;
     if (string.IsNullOrEmpty(displayImg))
     {
-        displayImg = "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80";
+        displayImg = "/images/coffee-scene.svg";
     }
 }
 
@@ -27,7 +27,7 @@
                  alt="@Model.ProductName" 
                  class="product-img" 
                  loading="lazy" 
-                 onerror="this.src='https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80';" />
+                 onerror="this.onerror=null;this.src='/images/coffee-scene.svg';" />
         </a>
     </div>
 

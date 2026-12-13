@@ -1,0 +1,18 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var liveOrders = controller is "Staff" or "Shipper" ||
+        (controller == "Customer" && action is "Orders" or "OrderDetails") ||
+        (controller == "Cart" && action == "OrderSuccess");
+}
+<aside id="ez-notice" class="ez-notice" hidden aria-label="Thông báo">
+    <div id="ez-notice-message" role="status" aria-live="polite"></div>
+    <button type="button" id="ez-refresh" class="ez-refresh" hidden>Cập nhật nội dung</button>
+    <button type="button" id="ez-dismiss" class="tw-ml-3 tw-border-0 tw-bg-transparent tw-text-sm" aria-label="Đóng thông báo">Đóng</button>
+</aside>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="ez-container tw-py-2"><span id="ez-connection" class="ez-status" role="status" data-live-orders="@liveOrders.ToString().ToLowerInvariant()">Đang kết nối cập nhật đơn hàng…</span></div>
+    <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/realtime.js" asp-append-version="true" defer></script>
+}

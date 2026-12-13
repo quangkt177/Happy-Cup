@@ -11,6 +11,7 @@ using Models;
 using Models.DTO;
 using Repositories;
 using Services;
+using Happy_Cup.Security;
 
 namespace Happy_Cup.Controllers
 {
@@ -116,6 +117,8 @@ namespace Happy_Cup.Controllers
                 return BadRequest(new { success = false, message = "Mã sản phẩm trong giỏ không hợp lệ." });
             }
 
+            if (!await OwnsCartItemAsync(cartItemId)) return NotFound();
+            if (delta is not (1 or -1)) return BadRequest(new { success = false, message = "Chỉ được tăng hoặc giảm một sản phẩm mỗi lần." });
             var success = await _cartService.UpdateQuantityAsync(cartItemId, delta);
 
             var userId = GetCurrentUserId();
@@ -146,6 +149,7 @@ namespace Happy_Cup.Controllers
                 return BadRequest(new { success = false, message = "Mã sản phẩm trong giỏ không hợp lệ." });
             }
 
+            if (!await OwnsCartItemAsync(cartItemId)) return NotFound();
             var success = await _cartService.RemoveItemAsync(cartItemId);
 
             var userId = GetCurrentUserId();
@@ -311,6 +315,9 @@ namespace Happy_Cup.Controllers
             // Xử lý loại đơn hàng: PICKUP hoặc DELIVERY
             var isPickup = string.Equals(model.OrderType, "PICKUP", StringComparison.OrdinalIgnoreCase);
             var orderType = isPickup ? "PICKUP" : "DELIVERY";
+            if (!string.Equals(model.OrderType, "PICKUP", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(model.OrderType, "DELIVERY", StringComparison.OrdinalIgnoreCase))
+                ModelState.AddModelError(nameof(model.OrderType), "Hình thức nhận hàng không hợp lệ.");
 
             if (string.IsNullOrWhiteSpace(model.CustomerName))
             {
@@ -332,6 +339,7 @@ namespace Happy_Cup.Controllers
             {
                 if (paymentMethod != "CASH_COUNTER" && paymentMethod != "VNPAY")
                 {
+                    ModelState.AddModelError(nameof(model.PaymentMethod), "Nhận tại quầy chỉ hỗ trợ tiền mặt tại quầy hoặc VNPay.");
                     paymentMethod = "CASH_COUNTER";
                 }
             }
@@ -339,16 +347,14 @@ namespace Happy_Cup.Controllers
             {
                 if (paymentMethod != "COD" && paymentMethod != "VNPAY")
                 {
+                    ModelState.AddModelError(nameof(model.PaymentMethod), "Giao hàng chỉ hỗ trợ COD hoặc VNPay.");
                     paymentMethod = "COD";
                 }
             }
 
             if (!ModelState.IsValid)
             {
-                ViewBag.CustomerName = model.CustomerName;
-                ViewBag.CustomerPhone = model.CustomerPhone;
-                ViewBag.DeliveryAddress = model.DeliveryAddress;
-                return View("Checkout", cart);
+                return CheckoutError(cart, model);
             }
 
             // Xử lý áp dụng mã giảm giá (Promotion) nếu có
@@ -387,6 +393,11 @@ namespace Happy_Cup.Controllers
             }
 
             decimal deliveryFee = isPickup ? 0 : cart.ShippingFee;
+            if (!string.IsNullOrWhiteSpace(model.PromotionCode) && !promotionId.HasValue)
+            {
+                ModelState.AddModelError(nameof(model.PromotionCode), "Mã ưu đãi không còn hiệu lực, hết lượt hoặc đơn chưa đủ điều kiện. Vui lòng kiểm tra hoặc xóa mã trước khi đặt.");
+                return CheckoutError(cart, model);
+            }
 
             // Bắt đầu Transaction đảm bảo tính toàn vẹn tuyệt đối
             await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -517,6 +528,7 @@ namespace Happy_Cup.Controllers
 
                 // Commit toàn bộ Transaction
                 await transaction.CommitAsync();
+                if (!userId.HasValue) OrderAccess.RememberGuestOrder(HttpContext, order.OrderId);
 
                 // Nếu chọn thanh toán VNPay -> Chuyển hướng tới cổng thanh toán VNPay
                 if (paymentMethod == "VNPAY")
@@ -561,7 +573,29 @@ namespace Happy_Cup.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            if (!OrderAccess.CanRead(HttpContext, order)) return NotFound();
             return View(order);
+        }
+
+        private Task<bool> OwnsCartItemAsync(int cartItemId)
+        {
+            var userId = GetCurrentUserId();
+            Guid? guestToken = null;
+            if (!userId.HasValue && Request.Cookies.TryGetValue(GuestCartCookieName, out var value)
+                && Guid.TryParse(value, out var token)) guestToken = token;
+            if (!userId.HasValue && !guestToken.HasValue) return Task.FromResult(false);
+            return _context.CartItems.AnyAsync(item => item.CartItemId == cartItemId &&
+                (userId.HasValue ? item.Cart.UserId == userId :
+                    item.Cart.UserId == null && item.Cart.GuestToken == guestToken));
+        }
+
+        private IActionResult CheckoutError(CartDto cart, CheckoutViewModel model)
+        {
+            ViewBag.CustomerName = model.CustomerName;
+            ViewBag.CustomerPhone = model.CustomerPhone;
+            ViewBag.DeliveryAddress = model.DeliveryAddress;
+            ViewBag.CheckoutForm = model;
+            return View("Checkout", cart);
         }
     }
 }
